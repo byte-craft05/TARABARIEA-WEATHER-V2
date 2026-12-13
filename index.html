@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5cab">
+<meta name="description" content="তারাবাড়িয়া ও পছন্দের এলাকার লাইভ আবহাওয়া ও পূর্বাভাস">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>Tarabaria Weather PRO</title>
+<style>
+:root{color-scheme:light;--bg:#edf5ff;--card:#fff;--ink:#10243b;--muted:#60758b;--blue:#0b5cab;--line:#dce8f5;--shadow:0 8px 26px #153e6614}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#dceeff,#f5f9ff 360px);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+body.dark{color-scheme:dark;--bg:#101b2b;--card:#19283b;--ink:#edf5ff;--muted:#a9bbcf;--blue:#55a8ff;--line:#30445b;--shadow:0 8px 26px #0003;background:linear-gradient(180deg,#142a42,#101b2b 360px)}
+header{padding:22px 16px 18px;color:white;background:linear-gradient(130deg,#084b91,#1689c9);border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:19px;font-weight:800}.sub{opacity:.85;font-size:12px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#ffffff20;color:white;border:1px solid #ffffff55}button.light{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+main{max-width:850px;margin:auto;padding:14px}.tools{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tools input,.tools select{min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.current{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.place{font-size:14px;color:var(--muted)}.temp{font-size:56px;font-weight:800;line-height:1.1}.weathericon{font-size:54px}.desc{font-size:17px;font-weight:700;margin-top:5px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:var(--bg);border-radius:13px;padding:11px}.metric b{display:block;font-size:18px;margin-top:4px}
+h2{font-size:17px;margin:0 0 12px}.hourly{display:flex;gap:9px;overflow-x:auto;padding-bottom:5px}.hour{min-width:76px;text-align:center;background:var(--bg);border-radius:12px;padding:10px 6px}.hour b{display:block;margin:6px 0}.days{display:grid;gap:8px}.day{display:grid;grid-template-columns:1.1fr .6fr 1fr 1fr;align-items:center;gap:5px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.day:last-child{border:0}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e2f1ff;color:#07549b;font-size:11px}.dark .pill{background:#243e59;color:#c8e5ff}
+.alert{padding:12px;border-radius:12px;background:#fff3d7;color:#775000;font-size:13px;margin-top:10px}.dark .alert{background:#493a20;color:#ffe2a1}.status{font-size:12px;color:var(--muted);text-align:center;padding:12px}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:15px;line-height:1.7}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.temp{font-size:68px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🌦️ Tarabaria Weather PRO</div><div class="sub">তারাবাড়িয়া • চরতারাপুর • পাবনা</div></div><button class="secondary" id="themeBtn">🌙 থিম</button></div>
+<div style="margin-top:18px"><div class="sub">আপনার এলাকার আবহাওয়ার আপডেট</div><div style="font-size:13px;margin-top:4px" id="updated">তথ্য লোড হচ্ছে…</div></div></header>
+<main>
+<div class="tools"><input id="placeInput" placeholder="অন্য শহর/এলাকা খুঁজুন…"><button id="searchBtn">খুঁজুন</button><button class="light" id="gpsBtn">📍 আমার অবস্থান</button></div>
+<div class="tools"><select id="unit"><option value="c">তাপমাত্রা: °C</option><option value="f">তাপমাত্রা: °F</option></select><button class="light" id="refreshBtn">↻ রিফ্রেশ</button><button class="light" id="installBtn" hidden>ইনস্টল</button></div>
+<section class="card"><div class="current"><div><div class="place" id="placeName">তারাবাড়িয়া, পাবনা</div><div class="temp" id="temp">--°</div><div class="desc" id="description">আবহাওয়ার তথ্য আসছে…</div><div class="muted" id="feels">অনুভূত তাপমাত্রা: --</div></div><div class="weathericon" id="weatherIcon">🌤️</div></div><div id="alerts"></div></section>
+<section class="card"><h2>বর্তমান পরিস্থিতি</h2><div class="grid" id="metrics"></div></section>
+<section class="card"><h2>আগামী ২৪ ঘণ্টা</h2><div class="hourly" id="hourly"><span class="muted">লোড হচ্ছে…</span></div></section>
+<section class="card"><h2>৭ দিনের পূর্বাভাস</h2><div class="days" id="days"><span class="muted">লোড হচ্ছে…</span></div></section>
+<section class="card"><h2>বাতাসের মান (Air Quality)</h2><div class="grid" id="air"><div class="metric"><span class="muted">তথ্য</span><b>লোড হচ্ছে…</b></div></div><p class="muted">বাতাসের মানের তথ্য পাওয়া না গেলে এই অংশ ফাঁকা থাকতে পারে।</p></section>
+<div class="status" id="status">ইন্টারনেট সংযোগ থাকলে লাইভ তথ্য পাওয়া যাবে।</div>
+</main>
+<footer>তথ্য: Open-Meteo • এটি সরকারি আবহাওয়া সতর্কবার্তার বিকল্প নয়। জরুরি সতর্কতার জন্য বাংলাদেশ আবহাওয়া অধিদপ্তরের ঘোষণাও দেখুন।<br>শেষ সফল তথ্য ফোনে সাময়িকভাবে সংরক্ষিত হতে পারে।</footer>
+<script>
+const DEFAULT={name:"তারাবাড়িয়া, পাবনা",lat:23.9427,lon:89.3737};
+let place={...DEFAULT}, data=null, unit="c", installPrompt=null;
+const $=id=>document.getElementById(id);
+const wx={0:["☀️","পরিষ্কার আকাশ"],1:["🌤️","প্রায় পরিষ্কার"],2:["⛅","আংশিক মেঘলা"],3:["☁️","মেঘলা"],45:["🌫️","কুয়াশা"],48:["🌫️","ঘন কুয়াশা"],51:["🌦️","হালকা গুঁড়ি গুঁড়ি বৃষ্টি"],53:["🌦️","গুঁড়ি গুঁড়ি বৃষ্টি"],55:["🌧️","ঘন গুঁড়ি বৃষ্টি"],61:["🌧️","হালকা বৃষ্টি"],63:["🌧️","মাঝারি বৃষ্টি"],65:["🌧️","ভারী বৃষ্টি"],71:["🌨️","হালকা তুষারপাত"],73:["🌨️","তুষারপাত"],75:["❄️","ভারী তুষারপাত"],80:["🌦️","বৃষ্টির ঝাপটা"],81:["🌧️","বৃষ্টির ঝাপটা"],82:["⛈️","প্রবল বৃষ্টির ঝাপটা"],95:["⛈️","বজ্রসহ বৃষ্টি"],96:["⛈️","শিলাসহ বজ্রঝড়"],99:["⛈️","প্রবল শিলাসহ বজ্রঝড়"]};
+function desc(code){return wx[code]||["🌡️","পরিবর্তনশীল আবহাওয়া"]}
+function t(v){if(v==null)return "--";return Math.round(unit==="f"?v*9/5+32:v)+"°"+(unit==="f"?"F":"C")}
+function time(s){return new Date(s).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"})}
+function date(s){return new Date(s+"T12:00:00").toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"short"})}
+function metric(label,value){return `<div class="metric"><span class="muted">${label}</span><b>${value}</b></div>`}
+async function load(){
+ $("status").textContent="সর্বশেষ আবহাওয়ার তথ্য আনা হচ্ছে…";$("refreshBtn").disabled=true;
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max&forecast_days=7&timezone=auto`;
+ try{
+ const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("আবহাওয়ার সার্ভার সাড়া দেয়নি");data=await r.json();
+ localStorage.setItem("twpro-last",JSON.stringify({place,data,saved:Date.now()}));render();$("status").textContent="লাইভ তথ্য • "+new Date().toLocaleString("bn-BD");
+ }catch(e){
+ const cached=localStorage.getItem("twpro-last");if(cached){try{const c=JSON.parse(cached);data=c.data;place=c.place;render();$("status").textContent="ইন্টারনেট সমস্যা: সংরক্ষিত পুরোনো তথ্য দেখানো হচ্ছে ("+new Date(c.saved).toLocaleString("bn-BD")+")"}catch{}}
+ else $("status").textContent="তথ্য আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
+ }finally{$("refreshBtn").disabled=false}
+}
+function render(){
+ if(!data)return;const c=data.current,d=desc(c.weather_code);$("placeName").textContent=place.name;$("temp").textContent=t(c.temperature_2m);$("description").textContent=d[1];$("weatherIcon").textContent=d[0];$("feels").textContent="অনুভূত তাপমাত্রা: "+t(c.apparent_temperature);
+ $("updated").textContent="সর্বশেষ আপডেট: "+time(c.time);
+ $("metrics").innerHTML=metric("আর্দ্রতা",c.relative_humidity_2m+"%")+metric("বাতাস",Math.round(c.wind_speed_10m)+" km/h")+metric("বাতাসের ঝাপটা",Math.round(c.wind_gusts_10m)+" km/h")+metric("বৃষ্টিপাত",c.precipitation+" mm")+metric("বৃষ্টির ঝাপটা",c.showers+" mm")+metric("চাপ",Math.round(c.pressure_msl)+" hPa")+metric("মেঘ",c.cloud_cover+"%")+metric("বাতাসের দিক",c.wind_direction_10m+"°");
+ const h=data.hourly, now=new Date(c.time).getTime(), start=h.time.findIndex(x=>new Date(x).getTime()>=now);
+ $("hourly").innerHTML=Array.from({length:24},(_,i)=>{let k=Math.max(0,start)+i;if(k>=h.time.length)return "";let q=desc(h.weather_code[k]);return `<div class="hour"><span class="muted">${time(h.time[k])}</span><div>${q[0]}</div><b>${t(h.temperature_2m[k])}</b><span class="muted">বৃষ্টি ${h.precipitation_probability[k]??0}%</span></div>`}).join("");
+ const day=data.daily;$("days").innerHTML=day.time.map((x,i)=>{let q=desc(day.weather_code[i]);return `<div class="day"><span>${date(x)}</span><span>${q[0]}</span><b>${t(day.temperature_2m_max[i])} / ${t(day.temperature_2m_min[i])}</b><span>🌧️ ${day.precipitation_probability_max[i]??0}%</span></div>`}).join("");
+ const warnings=[];if(c.weather_code>=95)warnings.push("বজ্রসহ বৃষ্টির পরিস্থিতি থাকতে পারে। স্থানীয় সরকারি সতর্কতা অনুসরণ করুন।");if(c.wind_gusts_10m>=45)warnings.push("বাতাসের ঝাপটা তুলনামূলক বেশি। বাইরে সতর্ক থাকুন।");if(c.precipitation>=10)warnings.push("বর্তমানে বৃষ্টিপাতের পরিমাণ বেশি।");
+ $("alerts").innerHTML=warnings.map(x=>`<div class="alert">⚠️ ${x}</div>`).join("");
+ loadAir();
+}
+async function loadAir(){
+ try{const u=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=us_aqi,pm2_5,pm10`;const r=await fetch(u);if(!r.ok)throw 0;const a=(await r.json()).current;$("air").innerHTML=metric("US AQI",a.us_aqi??"--")+metric("PM2.5",a.pm2_5??"--")+" "+metric("PM10",a.pm10??"--");}
+ catch{$("air").innerHTML=metric("তথ্য","এখন পাওয়া যাচ্ছে না")}
+}
+async function searchPlace(){
+ const q=$("placeInput").value.trim();if(!q)return; $("status").textContent="এলাকা খোঁজা হচ্ছে…";
+ try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=bn&format=json");const j=await r.json();if(!j.results?.length)throw Error();const x=j.results[0];place={name:[x.name,x.admin1,x.country].filter(Boolean).join(", "),lat:x.latitude,lon:x.longitude};await load();}
+ catch{$("status").textContent="এলাকা পাওয়া যায়নি। অন্য বানানে চেষ্টা করুন।"}
+}
+$("searchBtn").onclick=searchPlace;$("placeInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace()});$("refreshBtn").onclick=load;
+$("unit").onchange=e=>{unit=e.target.value;render()};
+$("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("twpro-dark",document.body.classList.contains("dark")?"1":"0")};
+if(localStorage.getItem("twpro-dark")==="1")document.body.classList.add("dark");
+$("gpsBtn").onclick=()=>{if(!navigator.geolocation){$("status").textContent="এই ব্রাউজারে অবস্থান সুবিধা নেই";return}navigator.geolocation.getCurrentPosition(async p=>{place={name:"আমার বর্তমান অবস্থান",lat:p.coords.latitude,lon:p.coords.longitude};await load()},()=>{$("status").textContent="লোকেশন অনুমতি পাওয়া যায়নি। Chrome-এ Location অনুমতি দিন।"},{enableHighAccuracy:true,timeout:12000})};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").hidden=false});
+$("installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").hidden=true}};
+if("serviceWorker" in navigator){window.addEventListener("load",async()=>{try{const reg=await navigator.serviceWorker.register("./sw.js");reg.addEventListener("updatefound",()=>{const w=reg.installing;w?.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){$("status").textContent="নতুন সংস্করণ পাওয়া গেছে। পেজ রিফ্রেশ করুন।"}})});}catch(e){console.log("SW",e)}})}
+load();setInterval(load,15*60*1000);
+</script>
+</body></html>
