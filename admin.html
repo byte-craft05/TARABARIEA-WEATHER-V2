@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অ্যাডমিন প্যানেল - Shihab Tanjid</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',Arial,sans-serif}
+body{background:#0f172a;color:#fff;padding:14px}
+.top{background:linear-gradient(90deg,#facc15,#f97316);color:#111;padding:14px;border-radius:16px;text-align:center}
+.top h1{font-size:22px}
+.top p{font-size:13px;font-weight:700}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin:12px 0}
+input,textarea{width:100%;padding:13px;border-radius:10px;border:0;margin:8px 0;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:#facc15;font-weight:900;font-size:16px;margin-top:8px;cursor:pointer}
+.box{background:#020617;padding:11px;border-radius:10px;margin:6px 0;font-size:14px;word-break:break-word}
+.small{font-size:13px;opacity:.8}
+.green{color:#4ade80;font-weight:800}
+.red{color:#f87171}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>🔐 অ্যাডমিন প্যানেল</h1>
+  <p>Shihab Tanjid | Byte Craft 05 | তারাবাড়িয়া PRO</p>
+</div>
+
+<!-- লগইন বক্স -->
+<div class="card" id="loginBox">
+  <h3>🔑 পাসওয়ার্ড দাও</h3>
+  <input type="password" id="pass" placeholder="পাসওয়ার্ড: shihab123">
+  <button onclick="login()">ঢুকো</button>
+  <p id="msg" class="red"></p>
+</div>
+
+<!-- মূল প্যানেল -->
+<div id="panel" style="display:none">
+
+  <div class="card">
+    <h2>📢 নোটিশ দাও</h2>
+    <p class="small">এখানে লিখলে তোমার সাইটের উপরে নোটিশ দেখা যাবে।</p>
+    <textarea id="notice" rows="3" placeholder="যেমন: কাল ভারী বৃষ্টি হবে, সবাই সাবধানে থাকো..."></textarea>
+    <button onclick="saveNotice()">✅ নোটিশ সেভ করো</button>
+    <p id="nmsg" class="green"></p>
+  </div>
+
+  <div class="card">
+    <h2>👥 কে কখন ঢুকছে</h2>
+    <p>মোট ভিজিট: <b id="total" style="color:#facc15;font-size:20px">0</b></p>
+    <button onclick="show()" style="background:#fff">🔄 রিফ্রেশ করো</button>
+    <div id="list" style="margin-top:10px"></div>
+    <button style="background:#ef4444;color:#fff" onclick="clearData()">🗑️ সব ডাটা মুছে ফেলো</button>
+  </div>
+
+  <div class="card">
+    <h2>📁 তোমার ফাইলগুলা</h2>
+    <div class="box">📄 <b>index.html</b> - আসল সাইট, মানুষ এইটা দেখে</div>
+    <div class="box">🔐 <b>admin.html</b> - অ্যাডমিন প্যানেল, এইটা তুমি দেখো</div>
+    <div class="box">📄 <b>manifest.webmanifest</b> - অ্যাপ ইনস্টল করার ফাইল</div>
+    <div class="box">📄 <b>sw.js</b> - অফলাইনে চলার ফাইল</div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ তোমার সার্ভার</h2>
+    <div class="box">🌐 সাইট: byte-craft05.github.io/TARABARIEA-WEATHER-V2/</div>
+    <div class="box">🔐 অ্যাডমিন: .../admin.html</div>
+    <div class="box">👤 মালিক: Shihab Tanjid</div>
+    <div class="box">📍 এলাকা: তারাবাড়িয়া, লোহাগড়া, রাজশাহী</div>
+    <button onclick="location.href='index.html'">⬅️ সাইটে ফিরে যাও</button>
+  </div>
+
+</div>
+
+<script>
+/* ---------- লগইন ---------- */
+function login(){
+  var pass = document.getElementById('pass').value;
+  if(pass === 'shihab123'){
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    document.getElementById('msg').innerText = '';
+    show();
+  } else {
+    document.getElementById('msg').innerText = '❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করো।';
+  }
+}
+
+/* ---------- নোটিশ সেভ ---------- */
+function saveNotice(){
+  var n = document.getElementById('notice').value.trim();
+  if(!n){
+    alert('আগে নোটিশ লিখো');
+    return;
+  }
+  localStorage.setItem('myNotice', n);
+  document.getElementById('nmsg').innerText = '✅ নোটিশ সেভ হয়ে গেছে! এখন সাইটে গিয়ে দেখো।';
+}
+
+/* ---------- ভিজিট লিস্ট দেখাও ---------- */
+function show(){
+  var v = [];
+  try{
+    v = JSON.parse(localStorage.getItem('visits') || '[]');
+  }catch(e){
+    v = [];
+  }
+
+  document.getElementById('total').innerText = v.length;
+
+  var h = '';
+  if(v.length === 0){
+    h = '<div class="box">এখনো কেউ ঢুকে নাই। তুমি সাইটে ঢুকলেই এখানে আসবে।</div>';
+  } else {
+    v.slice(-20).reverse().forEach(function(x){
+      var t = (x && x.time) ? x.time : 'অজানা সময়';
+      h += '<div class="box">👤 একজন ভিজিটর - ' + t + '</div>';
+    });
+  }
+
+  document.getElementById('list').innerHTML = h;
+  document.getElementById('notice').value = localStorage.getItem('myNotice') || '';
+}
+
+/* ---------- ডাটা ক্লিয়ার ---------- */
+function clearData(){
+  if(confirm('সব ভিজিট ডাটা মুছে দিবো?')){
+    localStorage.removeItem('visits');
+    show();
+  }
+}
+</script>
+
+</body>
+</html>
