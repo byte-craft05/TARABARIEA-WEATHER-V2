@@ -2,194 +2,285 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>তারাবাড়িয়া আবহাওয়া অফিস | Shihab Tanjid</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8F0">
+<title>চরতারাপুর আবহাওয়া অফিস | Shihab Tanjid</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"Hind Siliguri",Arial,sans-serif}
-  body{background:linear-gradient(180deg,#020617,#0f172a,#075985);color:#fff;padding:12px;padding-bottom:80px}
+/* ═══════ সূর্যোদয় এডিশন ডিজাইন (উষ্ণ ও আরামদায়ক) ═══════ */
+:root{
+  --bg1:#FFF8F0;--bg2:#FFEBD6;--bg3:#FFD9BA;
+  --card:#FFF;--card2:#FFF4E6;
+  --border:#F2DFC7;--text:#2B1810;--muted:#8B6F52;
+  --coral:#FF6B4A;--orange:#FFA94D;--sun:#FFC947;
+  --teal:#2A9D8F;--sky:#5BAEE8;--red:#E63946;--green:#52B788;
+  --shadow:0 8px 28px rgba(232,85,53,.12);
+  --shadow-sm:0 4px 12px rgba(232,85,53,.08);
+}
+body.dark{
+  --bg1:#1A1428;--bg2:#241C3A;--bg3:#3A2A5A;
+  --card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.04);
+  --border:rgba(255,255,255,.1);--text:#F5EFFA;--muted:#A998C9;
+  --shadow:0 8px 28px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(165deg,var(--bg1),var(--bg2),var(--bg3));background-attachment:fixed;color:var(--text);min-height:100vh;padding:14px 12px 80px;max-width:760px;margin:0 auto;transition:background .6s,color .4s}
 
-  .top{background:#facc15;color:#111;text-align:center;padding:8px;border-radius:12px;font-weight:900;font-size:14px}
+/* হেডার */
+.top-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--card);border:1.5px solid var(--border);border-radius:22px;box-shadow:var(--shadow);margin-bottom:14px}
+.pin{width:46px;height:46px;flex-shrink:0;background:linear-gradient(135deg,var(--coral),var(--orange));border-radius:50%;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 16px rgba(255,107,74,.35);position:relative}
+.pin::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--coral);opacity:.3;animation:ringPulse 2.5s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.15);opacity:0}}
+.top-meta{flex:1;min-width:0}
+.top-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-time{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:500}
+.top-btn{width:42px;height:42px;flex-shrink:0;border:1.5px solid var(--border);background:var(--card2);color:var(--text);border-radius:12px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s ease}
+.top-btn:hover{transform:translateY(-2px);border-color:var(--coral)}
 
-  .header{display:flex;gap:12px;background:rgba(255,255,255,.13);border-radius:20px;padding:14px;align-items:center;margin-top:10px}
-  .logo{width:60px;height:60px;min-width:60px;background:linear-gradient(135deg,#facc15,#f97316);color:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+/* মেইন হিরো */
+.hero{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:26px 22px 20px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-70px;right:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,201,71,.3),transparent 65%);pointer-events:none}
+.hero-icon{font-size:64px;margin-bottom:6px;display:inline-block;animation:floaty 4s ease-in-out infinite;filter:drop-shadow(0 8px 20px rgba(255,150,80,.3))}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero-cond{font-size:16px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.hero-temp{display:flex;align-items:flex-start;justify-content:center;gap:2px;margin:4px 0 6px}
+.hero-temp .num{font-size:104px;font-weight:800;line-height:.85;letter-spacing:-6px;background:linear-gradient(135deg,var(--coral),var(--orange),var(--sun));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-family:'Playfair Display',serif}
+.hero-temp .unit{font-size:30px;color:var(--muted);margin-top:18px}
+.hero-feels{font-size:13.5px;color:var(--muted);font-weight:500}
+.hero-feels b{color:var(--text);font-weight:700}
+.hero-arc{margin-top:20px;padding-top:16px;border-top:1.5px dashed var(--border)}
+.hero-arc svg{width:100%;height:auto;display:block}
+.arc-times{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.arc-times b{color:var(--text);font-weight:700;font-size:13px}
+.arc-times div{display:flex;align-items:center;gap:5px}
 
-  .creator{background:linear-gradient(90deg,#facc15,#f97316);color:#111;text-align:center;padding:8px;border-radius:12px;font-weight:900;margin:10px 0}
+/* গ্রিড */
+.pill-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+@media(max-width:520px){.pill-row{grid-template-columns:repeat(2,1fr)}}
+.pill{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px 6px;text-align:center;transition:all .2s ease}
+.pill:hover{transform:translateY(-2px);border-color:var(--border-bold)}
+.pill-lbl{font-size:11px;color:var(--muted);font-weight:500}
+.pill-val{font-size:16px;font-weight:800;margin-top:4px}
+.pill small{display:block;font-size:9px;color:var(--muted);opacity:0.8;margin-top:2px}
 
-  .card{background:rgba(255,255,255,.12);border-radius:20px;padding:16px;margin:12px 0}
+/* সেকশন */
+.sec{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.sec-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin-bottom:14px}
+.sec-title .ic{width:32px;height:32px;background:linear-gradient(135deg,var(--coral),var(--orange));border-radius:10px;display:grid;place-items:center;font-size:16px;box-shadow:0 4px 10px rgba(255,107,74,.3)}
 
-  .big{font-size:64px;font-weight:900;line-height:1}
+/* ঘণ্টা */
+.hours{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;scroll-snap-type:x mandatory}
+.hours::-webkit-scrollbar{height:4px}
+.hours::-webkit-scrollbar-thumb{background:var(--coral);border-radius:3px}
+.h-box{flex:0 0 82px;scroll-snap-align:start;background:var(--card2);border:1.5px solid var(--border);border-radius:14px;padding:11px 6px;text-align:center;font-size:12px;transition:all .2s ease}
+.h-box.now{background:rgba(255,107,74,.1);border-color:var(--coral);box-shadow:0 4px 12px rgba(255,107,74,.15)}
+.h-time{font-size:11px;font-weight:700;color:var(--muted)}
+.h-box.now .h-time{color:var(--coral)}
+.h-icon{font-size:22px;margin:5px 0}
+.h-temp{font-size:15px;font-weight:800}
+.h-rain{font-size:10px;color:var(--sky);margin-top:3px;font-weight:700}
 
-  .grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-top:12px}
-  .mini{background:rgba(255,255,255,.14);border-radius:14px;padding:11px;text-align:center;font-size:13px}
-  .mini b{display:block;font-size:18px;margin-top:4px}
-  .mini small{opacity:.8}
+/* দৈনিক */
+.day{display:grid;grid-template-columns:auto 36px 1fr auto;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--border)}
+.day:last-child{border-bottom:none}
+.day-name{font-weight:700;font-size:13px;min-width:52px}
+.day-date{font-size:10px;color:var(--muted);margin-top:1px;font-weight:500}
+.day-ic{font-size:20px;text-align:center}
+.day-bar{height:6px;background:rgba(139,111,82,.15);border-radius:6px;overflow:hidden}
+.day-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--sky),var(--sun),var(--coral))}
+.day-rain{font-size:10px;color:var(--sky);font-weight:700;text-align:right;margin-top:2px}
+.day-temps{display:flex;gap:6px;font-size:13px;font-weight:800;min-width:76px;justify-content:flex-end}
+.day-temps .min{color:var(--muted);font-weight:600}
 
-  @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
+/* কৃষি ও পরামর্শ */
+.farmer{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-top:14px;background:rgba(82,183,136,.1);border:1.5px solid rgba(82,183,136,.35);border-radius:14px;font-size:13.5px;font-weight:600;line-height:1.5}
+.farmer .em{font-size:30px;flex-shrink:0}
+.advice-list{line-height:1.8;font-size:13.5px;color:var(--text)}
+.advice-list b{color:var(--coral)}
 
-  .hourBox{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px}
-  .hour{flex:0 0 88px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px;text-align:center;font-size:12px}
+/* অফিস বার্তা */
+.office-box{background:linear-gradient(135deg,rgba(255,201,71,.15),rgba(255,169,77,.05));border:1.5px solid var(--sun);border-radius:16px;padding:16px 18px;margin-top:14px;box-shadow:var(--shadow-sm)}
+.office-box h3{font-size:14px;color:var(--text);margin-bottom:6px;font-weight:700}
+.office-box p{font-size:13px;line-height:1.6;color:var(--text)}
 
-  .day{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.15)}
-  .badge{background:#facc15;color:#111;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800}
+/* বাটন */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+@media(max-width:440px){.actions{grid-template-columns:repeat(2,1fr)}}
+.act{padding:13px 6px;background:var(--card);border:1.5px solid var(--border);border-radius:14px;color:var(--text);font-weight:700;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;transition:all .2s ease}
+.act:hover{transform:translateY(-2px);border-color:var(--border-bold)}
+.act .ico{font-size:20px}
+.act.speak{background:linear-gradient(160deg,rgba(42,157,143,.12),transparent);border-color:rgba(42,157,143,.35)}
+.act.wa{background:linear-gradient(160deg,rgba(37,211,102,.12),transparent);border-color:rgba(37,211,102,.35)}
+.act.sos{background:linear-gradient(160deg,rgba(230,57,70,.12),transparent);border-color:rgba(230,57,70,.4)}
+.act.admin{background:linear-gradient(160deg,rgba(139,92,246,.12),transparent);border-color:rgba(139,92,246,.35)}
 
-  canvas{width:100%;height:100px;background:rgba(0,0,0,.28);border-radius:12px;margin-top:8px}
+/* সেটিংস */
+.field{margin-top:12px}
+.field-lbl{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+select{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%23FF6B4A' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
+@media(max-width:480px){.ctrl-grid{grid-template-columns:1fr 1fr}}
+.ctrl{padding:12px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);border-radius:14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s ease}
+.ctrl:hover{border-color:var(--coral)}
 
-  .btn{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;font-weight:900;font-size:17px;margin-top:8px}
-  .btn2{padding:12px;border:0;border-radius:12px;font-weight:800;font-size:14px}
+/* ফুটার */
+.footer{text-align:center;font-size:11.5px;color:var(--muted);padding:24px 8px 12px;line-height:1.8}
+.footer .credit{display:inline-block;padding:6px 16px;margin-top:8px;border-radius:20px;background:linear-gradient(90deg,rgba(255,107,74,.1),rgba(255,169,77,.1));border:1px solid rgba(255,107,74,.25);font-weight:800;font-size:11.5px;color:var(--text)}
 
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
+/* নোটিশ কর্নার (আপনার Firebase থেকে আসবে) */
+#noticeCorner{position:fixed;bottom:14px;right:14px;left:14px;z-index:999;background:linear-gradient(135deg,var(--sun),var(--orange));color:#111;padding:14px 18px;border-radius:16px;font-weight:700;font-size:13.5px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3);line-height:1.5;animation:slideUp .4s ease}
+@keyframes slideUp{from{transform:translateY(100px);opacity:0}to{transform:translateY(0);opacity:1}}
+#noticeCorner button{width:auto;padding:6px 12px;float:right;background:#111;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
 
-  select,input{width:100%;padding:12px;border-radius:12px;border:0;font-weight:700;font-size:15px}
-
-  .install{background:#22c55e;padding:14px;border-radius:14px;text-align:center;font-weight:900;margin:10px 0}
-
-  .tip{background:#14532d;border:1px solid #22c55e;border-radius:14px;padding:12px;margin-top:10px;line-height:1.6}
-
-  .warn{background:#ef4444;padding:12px;border-radius:14px;text-align:center;font-weight:800;margin:10px 0;display:none}
-
-  .sunbox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:12px;text-align:center}
-  .sunbox div{background:rgba(0,0,0,.25);border-radius:12px;padding:10px}
-
-  .office{background:#fff;color:#111;border-radius:16px;padding:14px;margin-top:10px}
-  .office b{color:#b45309}
-
-  .footer{text-align:center;opacity:.7;font-size:12px;margin-top:12px}
-
-  #noticeCorner{position:fixed;bottom:14px;right:14px;left:14px;z-index:999;background:#facc15;color:#111;padding:12px;border-radius:14px;font-weight:800;display:none;box-shadow:0 5px 20px rgba(0,0,0,.4)}
-  #noticeCorner button{width:auto;padding:5px 10px;float:right;background:#111;color:#fff;border:0;border-radius:8px}
+/* ওয়ার্নিং */
+.warn{background:var(--red);color:#fff;padding:12px 16px;border-radius:14px;text-align:center;font-weight:700;font-size:13px;margin-top:14px;display:none;box-shadow:0 4px 12px rgba(230,57,70,.3)}
 </style>
 </head>
 <body>
 
-<div class="top">🇧🇩 বাংলাদেশ আবহাওয়া অধিদপ্তর স্টাইল - তারাবাড়িয়া আবহাওয়া অফিস</div>
-
-<div class="header">
-  <div class="logo">ST</div>
-  <div>
-    <h1>🌦️ তারাবাড়িয়া আবহাওয়া অফিস</h1>
-    <p id="locName">লোহাগড়া, রাজশাহী</p>
-    <p id="time">লোড হচ্ছে...</p>
-    <p id="dateLine" style="opacity:.8"></p>
+<!-- হেডার -->
+<header class="top-bar">
+  <div class="pin">📍</div>
+  <div class="top-meta">
+    <div class="top-name" id="locName">লোহাগড়া, রাজশাহী</div>
+    <div class="top-time" id="time">লোড হচ্ছে...</div>
+    <div class="top-time" id="dateLine" style="margin-top:1px;font-size:10px;opacity:.8"></div>
   </div>
-</div>
+  <button class="top-btn" id="themeBtn" onclick="toggleMode()">🌙</button>
+</header>
 
-<div class="creator">✨ প্রতিষ্ঠাতা ও পরিচালক: শিহাব তানজিদ | Byte Craft 05 ✨</div>
-
-<div class="install" onclick="alert('উপরে ৩ ডট > Add to Home Screen / Install App চাপ দাও')">
-  📲 এই অফিসটা অ্যাপ বানায় ফোনে রাখো
-</div>
-
+<!-- সতর্কতা -->
 <div class="warn" id="alert"></div>
 
-<div class="card">
-  <label>📍 এলাকা বদলাও / জেলা বাছো:</label>
-  <select id="city" onchange="changeCity()">
-    <option value="24.55,88.45">তারাবাড়িয়া, লোহাগড়া</option>
-    <option value="24.37,88.60">রাজশাহী শহর</option>
-    <option value="23.81,90.41">ঢাকা</option>
-    <option value="22.36,91.78">চট্টগ্রাম</option>
-    <option value="22.84,89.54">খুলনা</option>
-    <option value="24.89,91.87">সিলেট</option>
-    <option value="25.74,89.27">রংপুর</option>
-    <option value="23.16,89.21">যশোর</option>
-    <option value="24.84,89.37">বগুড়া</option>
-  </select>
-
-  <div class="row3">
-    <button class="btn2" style="background:#fff" onclick="toggleUnit()">🌡️ °C / °F</button>
-    <button class="btn2" style="background:#fff" onclick="toggleMode()">🌙 ডার্ক / লাইট</button>
-    <button class="btn2" style="background:#fff" onclick="load()">🔄 রিফ্রেশ</button>
+<!-- হিরো সেকশন -->
+<section class="hero">
+  <div class="hero-icon" id="condIcon">⛅</div>
+  <div class="hero-cond" id="cond">লোড হচ্ছে...</div>
+  <div class="hero-temp">
+    <span class="num" id="temp">--</span>
+    <span class="unit" id="unit">°C</span>
   </div>
+  <div class="hero-feels" id="feel">অনুভূত <b>--</b></div>
+  <div class="hero-feels" id="heatIndex" style="margin-top:6px;color:var(--coral)">--</div>
 
-  <div class="row2" style="margin-top:9px">
-    <button class="btn2" style="background:#22c55e;color:#fff" onclick="speak()">🔊 ভয়েসে শুনো</button>
-    <button class="btn2" style="background:#25D366;color:#fff" onclick="shareWA()">💬 WhatsApp এ পাঠাও</button>
-  </div>
-</div>
-
-<div class="card" style="text-align:center">
-  <div id="cond" style="font-size:23px;font-weight:800">লোড হচ্ছে...</div>
-  <div id="condSub" style="opacity:.85;margin-top:4px"></div>
-
-  <div class="big"><span id="temp">--</span><span id="unit">°C</span></div>
-  <div id="feel" style="font-weight:700"></div>
-  <div id="heatIndex" style="opacity:.85;margin-top:4px"></div>
-
-  <div class="sunbox">
-    <div>🌅 সূর্য ওঠা<br><b id="sunrise">--</b></div>
-    <div>🌇 সূর্য ডোবা<br><b id="sunset">--</b></div>
-    <div>🕒 দিনের দৈর্ঘ্য<br><b id="dayLen">--</b></div>
-  </div>
-
-  <div class="grid">
-    <div class="mini">💧 আর্দ্রতা<b id="hum">--</b><small>Humidity</small></div>
-    <div class="mini">🌧️ বৃষ্টি<b id="rain">--</b><small>এখন</small></div>
-    <div class="mini">💨 বাতাস<b id="wind">--</b><small>গতি</small></div>
-    <div class="mini">🌪️ ঝাপটা<b id="gust">--</b><small>Gust</small></div>
-    <div class="mini">🧭 দিক<b id="wdir">--</b><small>Direction</small></div>
-    <div class="mini">☀️ UV ইনডেক্স<b id="uv">--</b><small>রোদ</small></div>
-    <div class="mini">🌡️ চাপ<b id="press">--</b><small>Pressure</small></div>
-    <div class="mini">👁️ দেখা যায়<b id="vis">--</b><small>Visibility</small></div>
-    <div class="mini">☁️ মেঘ<b id="cloud">--</b><small>Cloud</small></div>
-    <div class="mini">❄️ শিশির<b id="dew">--</b><small>Dew Point</small></div>
-    <div class="mini">🌧️ বৃষ্টির সম্ভাবনা<b id="rainProb">--</b><small>আজ</small></div>
-    <div class="mini">🌾 মাটি<b id="soil">--</b><small>আর্দ্রতা</small></div>
-  </div>
-
-  <div class="tip" id="farmer"></div>
-
-  <div class="office">
-    <b>🏢 আবহাওয়া অফিসের বার্তা:</b>
-    <div id="officeMsg" style="margin-top:6px;line-height:1.6">আজকের আবহাওয়া লোড হচ্ছে...</div>
-    <div style="margin-top:8px;font-size:13px;opacity:.8">
-      📞 জরুরি: ৯৯৯ | 🔥 ফায়ার সার্ভিস: ১০২ | 🌦️ আবহাওয়া অফিস: ১০৯০
-    </div>
-    <div class="row2" style="margin-top:10px">
-      <button class="btn2" style="background:#ef4444;color:#fff" onclick="window.open('tel:999')">🚨 ৯৯৯ কল</button>
-      <button class="btn2" style="background:#111;color:#fff" onclick="window.open('tel:102')">🔥 ফায়ার সার্ভিস</button>
+  <!-- সূর্য আর্ক -->
+  <div class="hero-arc">
+    <svg viewBox="0 0 320 90" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="arcBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFC947" stop-opacity=".35"/><stop offset="100%" stop-color="#FFC947" stop-opacity="0"/></linearGradient>
+        <radialGradient id="sunG"><stop offset="0%" stop-color="#FFF3B0"/><stop offset="60%" stop-color="#FFC947"/><stop offset="100%" stop-color="#FF8C42"/></radialGradient>
+      </defs>
+      <path d="M 20 80 Q 160 8 300 80" fill="url(#arcBg)"/>
+      <path d="M 20 80 Q 160 8 300 80" fill="none" stroke="rgba(255,201,71,.5)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle id="sunDot" cx="160" cy="20" r="8" fill="url(#sunG)" opacity=".4">
+        <animate attributeName="r" values="8;10;8" dur="2s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    <div class="arc-times">
+      <div>🌅 <b id="sunrise">--</b></div>
+      <div>⏳ দিনের দৈর্ঘ্য: <b id="dayLen">--</b></div>
+      <div>🌇 <b id="sunset">--</b></div>
     </div>
   </div>
+</section>
+
+<!-- ১২টি মেট্রিক গ্রিড -->
+<section class="pill-row">
+  <div class="pill"><div class="pill-lbl">💧 আর্দ্রতা</div><div class="pill-val" id="hum">--</div></div>
+  <div class="pill"><div class="pill-lbl">🌧️ বৃষ্টি</div><div class="pill-val" id="rain">--</div></div>
+  <div class="pill"><div class="pill-lbl">💨 বাতাস</div><div class="pill-val" id="wind">--</div><small>গতি</small></div>
+  <div class="pill"><div class="pill-lbl">🌪️ ঝাপটা</div><div class="pill-val" id="gust">--</div><small>Gust</small></div>
+  <div class="pill"><div class="pill-lbl">🧭 দিক</div><div class="pill-val" id="wdir">--</div></div>
+  <div class="pill"><div class="pill-lbl">☀️ UV</div><div class="pill-val" id="uv">--</div><small>রোদ</small></div>
+  <div class="pill"><div class="pill-lbl">🌡️ চাপ</div><div class="pill-val" id="press">--</div></div>
+  <div class="pill"><div class="pill-lbl">👁️ দৃশ্যমান</div><div class="pill-val" id="vis">--</div></div>
+  <div class="pill"><div class="pill-lbl">☁️ মেঘ</div><div class="pill-val" id="cloud">--</div></div>
+  <div class="pill"><div class="pill-lbl">❄️ শিশির</div><div class="pill-val" id="dew">--</div><small>Dew Point</small></div>
+  <div class="pill"><div class="pill-lbl">🌧️ সম্ভাবনা</div><div class="pill-val" id="rainProb">--</div><small>আজ</small></div>
+  <div class="pill"><div class="pill-lbl">🌾 মাটি</div><div class="pill-val" id="soil">--</div><small>আর্দ্রতা</small></div>
+</section>
+
+<!-- অফিস বার্তা -->
+<div class="office-box">
+  <h3>🏢 আবহাওয়া অফিসের বার্তা</h3>
+  <p id="officeMsg">আজকের আবহাওয়া লোড হচ্ছে...</p>
 </div>
 
-<div class="card">
-  <h2>📊 তাপমাত্রার গ্রাফ - সামনের ৪৮ ঘণ্টা</h2>
-  <canvas id="chart" width="700" height="100"></canvas>
-  <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin-top:4px">
-    <span>এখন</span><span>২৪ ঘণ্টা পর</span><span>৪৮ ঘণ্টা পর</span>
-  </div>
-  <h3 style="margin-top:14px">⏰ ঘণ্টায় ঘণ্টায়</h3>
-  <div class="hourBox" id="hours" style="margin-top:8px"></div>
+<!-- কৃষি টিপ -->
+<div class="farmer">
+  <span class="em">🌾</span>
+  <span id="farmer">লোড হচ্ছে...</span>
 </div>
 
-<div class="card">
-  <h2>📅 সামনের ১৪ দিন - আবহাওয়া অফিসের পূর্বাভাস</h2>
+<!-- ঘণ্টাভিত্তিক -->
+<section class="sec">
+  <div class="sec-title"><span class="ic">⏰</span>পরবর্তী ৪৮ ঘণ্টা</div>
+  <div class="hours" id="hours"></div>
+</section>
+
+<!-- দৈনিক -->
+<section class="sec">
+  <div class="sec-title"><span class="ic">📅</span>১৪ দিনের পূর্বাভাস</div>
   <div id="days"></div>
-</div>
+</section>
 
-<div class="card">
-  <h2>🌾 কৃষক ও সাধারণ মানুষের জন্য</h2>
-  <div id="adviceList" style="line-height:1.8"></div>
-  <button class="btn" onclick="speakAdvice()">🔊 এই পরামর্শ ভয়েসে শুনো</button>
-</div>
+<!-- পরামর্শ লিস্ট -->
+<section class="sec">
+  <div class="sec-title"><span class="ic">💡</span>কৃষক ও সাধারণ মানুষের জন্য</div>
+  <div class="advice-list" id="adviceList">লোড হচ্ছে...</div>
+  <button class="act speak" style="width:100%;margin-top:12px;flex-direction:row;justify-content:center" onclick="speakAdvice()">
+    <span class="ico">🔊</span> এই পরামর্শ ভয়েসে শুনো
+  </button>
+</section>
 
-<div class="card">
-  <button class="btn" onclick="load()">🔄 আবার আপডেট করো</button>
-  <button class="btn" style="background:#fff" onclick="location.href='admin.html'">🔐 অ্যাডমিন প্যানেল - নোটিশ দাও</button>
-</div>
+<!-- অ্যাকশন বাটন -->
+<section class="actions">
+  <button class="act speak" onclick="speak()"><span class="ico">🔊</span>ভয়েস</button>
+  <button class="act wa" onclick="shareWA()"><span class="ico">💬</span>WhatsApp</button>
+  <button class="act sos" onclick="window.open('tel:999')"><span class="ico">🚨</span>৯৯৯</button>
+  <button class="act admin" onclick="location.href='admin.html'"><span class="ico">🔐</span>অ্যাডমিন</button>
+</section>
 
-<div class="footer">
-  © ২০২৬ তারাবাড়িয়া আবহাওয়া অফিস | তৈরি: শিহাব তানজিদ | তথ্য: Open-Meteo | আপডেট: প্রতি ১০ মিনিটে
-</div>
+<!-- সেটিংস -->
+<section class="sec">
+  <div class="sec-title"><span class="ic">⚙️</span>সেটিংস</div>
+  <div class="field">
+    <label class="field-lbl">📍 এলাকা বদলাও</label>
+    <select id="city" onchange="changeCity()">
+      <option value="24.55,88.45" selected>তারাবাড়িয়া, লোহাগড়া</option>
+      <option value="24.37,88.60">রাজশাহী শহর</option>
+      <option value="23.81,90.41">ঢাকা</option>
+      <option value="22.36,91.78">চট্টগ্রাম</option>
+      <option value="22.84,89.54">খুলনা</option>
+      <option value="24.89,91.87">সিলেট</option>
+      <option value="25.74,89.27">রংপুর</option>
+      <option value="23.16,89.21">যশোর</option>
+      <option value="24.84,89.37">বগুড়া</option>
+    </select>
+  </div>
+  <div class="ctrl-grid">
+    <button class="ctrl" onclick="toggleUnit()">🌡️ °C / °F</button>
+    <button class="ctrl" onclick="toggleMode()">🌓 ডার্ক / লাইট</button>
+    <button class="ctrl" onclick="load()">🔄 রিফ্রেশ</button>
+  </div>
+</section>
 
+<!-- ফুটার -->
+<footer class="footer">
+  © ২০২৬ তারাবাড়িয়া আবহাওয়া অফিস<br>
+  <div class="credit">✦ তৈরি: শিহাব তানজিদ · Byte Craft 05 ✦</div><br>
+  <small style="opacity:.55">তথ্য: Open-Meteo | আপডেট: প্রতি ১০ মিনিটে</small>
+</footer>
+
+<!-- ═══════ আপনার Firebase নোটিশ কর্নার ═══════ -->
 <div id="noticeCorner">
-  <button onclick="document.getElementById('noticeCorner').style.display='none'">X</button>
+  <button onclick="document.getElementById('noticeCorner').style.display='none'">✕</button>
   <span id="noticeText"></span>
 </div>
 
 <script>
 /* ============================================================
-   তারাবাড়িয়া আবহাওয়া অফিস - Main Script
+   তারাবাড়িয়া আবহাওয়া অফিস - Main Script (Sunrise Edition)
    ============================================================ */
 
 const FB = "https://tarabaria-weather-default-rtdb.firebaseio.com";
@@ -200,7 +291,7 @@ let lat = 24.55,
     cur = null,
     dailyData = null;
 
-/* ---------- নোটিশ (Firebase) ---------- */
+/* ---------- ১. Firebase নোটিশ লোড (আপনার সিস্টেম) ---------- */
 async function loadNotice() {
   try {
     const r = await fetch(FB + "/notice.json");
@@ -214,11 +305,14 @@ async function loadNotice() {
   }
 }
 loadNotice();
-setInterval(loadNotice, 10000);
+setInterval(loadNotice, 10000); // প্রতি ১০ সেকেন্ডে নোটিশ চেক করবে
 
-/* ---------- টগল ফাংশন ---------- */
+/* ---------- ২. টগল ও সেটিংস ফাংশন ---------- */
 function toggleMode() {
-  document.body.style.filter = document.body.style.filter ? '' : 'invert(0.05)';
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#1A1428' : '#FFF8F0');
 }
 
 function toggleUnit() {
@@ -235,7 +329,7 @@ function changeCity() {
   load();
 }
 
-/* ---------- হেল্পার ---------- */
+/* ---------- ৩. হেল্পার ফাংশন ---------- */
 function toT(c) {
   return isF ? Math.round(c * 9 / 5 + 32) : Math.round(c);
 }
@@ -254,12 +348,34 @@ function icon(c) {
   return "🌦️ মেঘলা";
 }
 
+function getIconEmoji(c) {
+  if (c == 0) return "☀️";
+  if (c <= 2) return "🌤️";
+  if (c == 3) return "☁️";
+  if (c <= 48) return "🌫️";
+  if (c <= 57) return "🌦️";
+  if (c <= 67) return "🌧️";
+  if (c <= 77) return "🌨️";
+  if (c <= 82) return "🌧️";
+  if (c >= 95) return "⛈️";
+  return "🌦️";
+}
+
 function dir(d) {
   const a = ["উত্তর", "উত্তর-পূর্ব", "পূর্ব", "দক্ষিণ-পূর্ব", "দক্ষিণ", "দক্ষিণ-পশ্চিম", "পশ্চিম", "উত্তর-পশ্চিম"];
   return a[Math.round(d / 45) % 8];
 }
 
-/* ---------- ভয়েস ---------- */
+function tempColor(t) {
+  if (t < 10) return '#5BAEE8';
+  if (t < 18) return '#4ECDC4';
+  if (t < 26) return '#52B788';
+  if (t < 32) return '#FFC947';
+  if (t < 38) return '#FFA94D';
+  return '#FF6B4A';
+}
+
+/* ---------- ৪. ভয়েস ও শেয়ার ---------- */
 function speak() {
   if (!cur) return;
   const u = new SpeechSynthesisUtterance(
@@ -272,23 +388,22 @@ function speak() {
 }
 
 function speakAdvice() {
-  const t = document.getElementById('farmer').innerText;
+  const t = document.getElementById('farmer').innerText + " " + document.getElementById('adviceList').innerText;
   const u = new SpeechSynthesisUtterance(t);
   u.lang = 'bn-BD';
   speechSynthesis.speak(u);
 }
 
-/* ---------- WhatsApp শেয়ার ---------- */
 function shareWA() {
   if (!cur) return;
   const txt = "🌦️ তারাবাড়িয়া আবহাওয়া অফিস\n" +
               "এখন " + toT(cur.temperature_2m) + "° | " + icon(cur.weather_code) + "\n" +
               "বাতাস " + Math.round(cur.wind_speed_10m) + " km/h | আর্দ্রতা " + cur.relative_humidity_2m + "%\n" +
-              "দেখো: https://byte-craft05.github.io/TARABARIEA-WEATHER-V2/";
+              "দেখো: " + location.href;
   window.open("https://wa.me/?text=" + encodeURIComponent(txt));
 }
 
-/* ---------- মূল ডেটা লোড ---------- */
+/* ---------- ৫. মূল ডেটা লোড ---------- */
 async function load() {
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
@@ -302,13 +417,13 @@ async function load() {
     cur = c;
     dailyData = d.daily;
 
-    /* ---- বর্তমান অবস্থা ---- */
+    /* ---- বর্তমান অবস্থা (হিরো) ---- */
     document.getElementById('unit').innerText = isF ? "°F" : "°C";
     document.getElementById('temp').innerText = toT(c.temperature_2m);
+    document.getElementById('condIcon').innerText = getIconEmoji(c.weather_code);
     document.getElementById('cond').innerText = icon(c.weather_code);
-    document.getElementById('condSub').innerText =
-      "আর্দ্রতা " + c.relative_humidity_2m + "% | বাতাস " + Math.round(c.wind_speed_10m) + " km/h";
-
+    
+    // মেট্রিক গ্রিড আপডেট
     document.getElementById('hum').innerText = c.relative_humidity_2m + "%";
     document.getElementById('rain').innerText = c.precipitation + " mm";
     document.getElementById('wind').innerText = Math.round(c.wind_speed_10m) + " km/h";
@@ -318,42 +433,45 @@ async function load() {
     document.getElementById('vis').innerText = (c.visibility / 1000).toFixed(1) + " km";
     document.getElementById('cloud').innerText = c.cloud_cover + "%";
 
+    // শিশিরাঙ্ক (Dew Point) ও মাটির আর্দ্রতা
     const dew = c.temperature_2m - ((100 - c.relative_humidity_2m) / 5);
     document.getElementById('dew').innerText = dew.toFixed(1) + "°";
-
     document.getElementById('rainProb').innerText = (d.daily.precipitation_probability_max[0] || 0) + "%";
     document.getElementById('soil').innerText = c.relative_humidity_2m > 80 ? "ভেজা" : "শুকনা";
 
-    /* ---- UV (এখনকার ঘণ্টা) ---- */
+    // UV ইনডেক্স
     const nowH = new Date().getHours();
     const uvIdx = d.hourly.time.findIndex(t => new Date(t).getHours() === nowH);
-    document.getElementById('uv').innerText =
-      (uvIdx >= 0 ? d.hourly.uv_index[uvIdx] : d.hourly.uv_index[0]) ?? "--";
+    document.getElementById('uv').innerText = (uvIdx >= 0 ? d.hourly.uv_index[uvIdx] : d.hourly.uv_index[0]) ?? "--";
 
-    /* ---- সময় ও তারিখ ---- */
-    document.getElementById('time').innerText =
-      "আপডেট: " + new Date().toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' });
-    document.getElementById('dateLine').innerText =
-      new Date().toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    /* ---- সময় ও সূর্যোদয়/সূর্যাস্ত ---- */
+    document.getElementById('time').innerText = "আপডেট: " + new Date().toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', hour:'2-digit', minute:'2-digit' });
+    document.getElementById('dateLine').innerText = new Date().toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-    /* ---- সূর্যোদয় / সূর্যাস্ত ---- */
     const sunrise = d.daily.sunrise[0].slice(11, 16);
     const sunset  = d.daily.sunset[0].slice(11, 16);
     document.getElementById('sunrise').innerText = sunrise;
     document.getElementById('sunset').innerText = sunset;
 
+    // দিনের দৈর্ঘ্য
     const sr = new Date(d.daily.sunrise[0]);
     const ss = new Date(d.daily.sunset[0]);
     const diff = (ss - sr) / 60000;
-    document.getElementById('dayLen').innerText =
-      Math.floor(diff / 60) + " ঘণ্টা " + Math.round(diff % 60) + " মি.";
+    document.getElementById('dayLen').innerText = Math.floor(diff / 60) + " ঘণ্টা " + Math.round(diff % 60) + " মি.";
 
-    /* ---- অনুভূত তাপমাত্রা (একবারই সেট হবে) ---- */
+    // সূর্য ডট পজিশন (SVG)
+    const now = new Date();
+    const ratio = Math.max(0, Math.min(1, (now - sr) / (ss - sr)));
+    const dot = document.getElementById('sunDot');
+    dot.setAttribute('cx', 20 + ratio * 280);
+    dot.setAttribute('cy', 80 - Math.sin(ratio * Math.PI) * 68);
+    dot.setAttribute('opacity', (ratio > 0.02 && ratio < 0.98) ? '1' : '0.3');
+
+    /* ---- অনুভূত তাপমাত্রা ও হিট ইনডেক্স ---- */
     const hi = c.apparent_temperature;
-    document.getElementById('feel').innerHTML =
-      "অনুভূত হচ্ছে: " + toT(hi) + "° | 🌅 " + sunrise + " | 🌇 " + sunset;
-
-    document.getElementById('heatIndex').innerText =
+    document.getElementById('feel').innerHTML = "অনুভূত হচ্ছে: <b>" + toT(hi) + "°" + (isF ? 'F' : 'C') + "</b> | 🌅 " + sunrise + " | 🌇 " + sunset;
+    
+    document.getElementById('heatIndex').innerText = 
       hi > 35 ? "🔥 আজ খুব গরম, বেশি পানি খাও।" :
       hi < 15 ? "🥶 আজ ঠান্ডা, গরম কাপড় পরো।" :
                 "✅ আজ আবহাওয়া আরামদায়ক।";
@@ -369,7 +487,7 @@ async function load() {
       al.style.display = 'none';
     }
 
-    /* ---- কৃষক পরামর্শ ---- */
+    /* ---- কৃষক ও অফিসের বার্তা ---- */
     let farmerTxt = "";
     farmerTxt += c.relative_humidity_2m > 80 ? "🌾 মাটি ভেজা, আজ সেচ দিও না। " : "🌾 মাটি শুকনা, হালকা সেচ দিতে পারো। ";
     farmerTxt += maxRain > 60 ? "🌾 বৃষ্টি আসছে, আজ সার / কীটনাশক দিও না। " : "🌾 আজ সার দেওয়ার জন্য ভালো দিন। ";
@@ -377,7 +495,7 @@ async function load() {
 
     document.getElementById('farmer').innerText = farmerTxt;
 
-    document.getElementById('officeMsg').innerText =
+    document.getElementById('officeMsg').innerText = 
       "আজ " + icon(c.weather_code) + "। তাপমাত্রা " + toT(c.temperature_2m) +
       "° (অনুভূত " + toT(c.apparent_temperature) + "°)। বৃষ্টির সম্ভাবনা " +
       (d.daily.precipitation_probability_max[0] || 0) + "%, বাতাস " +
@@ -391,54 +509,50 @@ async function load() {
 
     /* ---- ঘণ্টায় ঘণ্টায় (৪৮ ঘণ্টা) ---- */
     let hHtml = "";
-    const temps = [];
     for (let i = 0; i < 48; i++) {
       const dt = new Date(d.hourly.time[i]);
       const t = d.hourly.temperature_2m[i];
       const code = d.hourly.weather_code[i];
-      const emo = code <= 2 ? '☀️' : code <= 67 ? '🌧️' : '☁️';
-      temps.push(t);
+      const prob = d.hourly.precipitation_probability[i] || 0;
+      const isNow = i === 0;
 
-      hHtml += `<div class="hour">
-        <b>${dt.getDate()} তারিখ<br>${dt.getHours()}:00</b>
-        <div style="font-size:20px">${emo}</div>
-        <b>${toT(t)}°</b>
-        <div>🌧️ ${d.hourly.precipitation_probability[i] || 0}%</div>
+      hHtml += `<div class="h-box ${isNow ? 'now' : ''}">
+        <div class="h-time">${isNow ? 'এখন' : dt.getHours() + ':০০'}</div>
+        <div class="h-icon">${getIconEmoji(code)}</div>
+        <div class="h-temp" style="color:${tempColor(t)}">${toT(t)}°</div>
+        <div class="h-rain">💧 ${prob}%</div>
       </div>`;
     }
     document.getElementById('hours').innerHTML = hHtml;
 
-    /* ---- গ্রাফ ---- */
-    const cv = document.getElementById('chart');
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, 700, 100);
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-
-    const mn = Math.min(...temps);
-    const mx = Math.max(...temps);
-    temps.forEach((t, i) => {
-      const x = i / 47 * 700;
-      const y = 90 - (t - mn) / ((mx - mn) || 1) * 70;
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
     /* ---- ১৪ দিনের পূর্বাভাস ---- */
     const days = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহ", "শুক্র", "শনি"];
+    const allMin = Math.min(...d.daily.temperature_2m_min), allMax = Math.max(...d.daily.temperature_2m_max);
+    const range = (allMax - allMin) || 1;
+    
     let dHtml = "";
     for (let i = 0; i < 14; i++) {
       const dt = new Date(d.daily.time[i]);
       const label = i === 0 ? 'আজ' : i === 1 ? 'কাল' : days[dt.getDay()];
+      const dmin = d.daily.temperature_2m_min[i], dmax = d.daily.temperature_2m_max[i];
+      const barStart = ((dmin - allMin) / range) * 100;
+      const barW = Math.max(8, ((dmax - dmin) / range) * 100);
+      const rp = d.daily.precipitation_probability_max[i] || 0;
 
       dHtml += `<div class="day">
         <div>
-          <b>${label} - ${dt.getDate()} তারিখ</b><br>
-          <small>${icon(d.daily.weather_code[i])}</small>
+          <div class="day-name">${label}</div>
+          <div class="day-date">${dt.getDate()}/${dt.getMonth() + 1}</div>
         </div>
-        <span class="badge">🌧️ ${d.daily.precipitation_probability_max[i] || 0}%</span>
-        <b>${toT(d.daily.temperature_2m_min[i])}° / ${toT(d.daily.temperature_2m_max[i])}°</b>
+        <div class="day-ic">${getIconEmoji(d.daily.weather_code[i])}</div>
+        <div>
+          <div class="day-bar"><div class="day-fill" style="margin-left:${barStart}%;width:${barW}%"></div></div>
+          <div class="day-rain">💧 ${rp}%</div>
+        </div>
+        <div class="day-temps">
+          <span class="min">${toT(dmin)}°</span>
+          <span>${toT(dmax)}°</span>
+        </div>
       </div>`;
     }
     document.getElementById('days').innerHTML = dHtml;
@@ -449,9 +563,9 @@ async function load() {
   }
 }
 
-/* ---------- প্রথমবার লোড + অটো রিফ্রেশ ---------- */
+/* ---------- ৬. প্রথমবার লোড + অটো রিফ্রেশ ---------- */
 load();
-setInterval(load, 600000); // প্রতি ১০ মিনিটে
+setInterval(load, 600000); // প্রতি ১০ মিনিটে আবহাওয়া আপডেট
 </script>
 </body>
 </html>
