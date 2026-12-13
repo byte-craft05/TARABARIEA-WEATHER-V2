@@ -3,133 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>অ্যাডমিন প্যানেল - Shihab Tanjid</title>
+<title>আবহাওয়া অফিস - অ্যাডমিন প্যানেল</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',Arial,sans-serif}
-body{background:#0f172a;color:#fff;padding:14px}
-.top{background:linear-gradient(90deg,#facc15,#f97316);color:#111;padding:14px;border-radius:16px;text-align:center}
-.top h1{font-size:22px}
-.top p{font-size:13px;font-weight:700}
-.card{background:#1e293b;border-radius:16px;padding:16px;margin:12px 0}
-input,textarea{width:100%;padding:13px;border-radius:10px;border:0;margin:8px 0;font-size:16px}
-button{width:100%;padding:13px;border:0;border-radius:12px;background:#facc15;font-weight:900;font-size:16px;margin-top:8px;cursor:pointer}
-.box{background:#020617;padding:11px;border-radius:10px;margin:6px 0;font-size:14px;word-break:break-word}
-.small{font-size:13px;opacity:.8}
-.green{color:#4ade80;font-weight:800}
-.red{color:#f87171}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Hind Siliguri",Arial,sans-serif}
+  body{background:#020617;color:#fff;padding:14px}
+
+  .top{background:#facc15;color:#111;text-align:center;padding:10px;border-radius:12px;font-weight:900}
+
+  .card{background:#1e293b;border-radius:16px;padding:16px;margin:12px 0}
+
+  input,textarea,select{width:100%;padding:13px;border-radius:10px;border:0;margin:8px 0;font-size:16px}
+
+  button{width:100%;padding:13px;border:0;border-radius:12px;background:#facc15;font-weight:900;font-size:16px;margin-top:8px}
+
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .quick button{background:#334155;color:#fff;font-size:14px}
+
+  .live{background:#14532d;border:1px solid #22c55e;border-radius:12px;padding:12px;margin-top:10px;line-height:1.6}
 </style>
 </head>
 <body>
 
-<div class="top">
-  <h1>🔐 অ্যাডমিন প্যানেল</h1>
-  <p>Shihab Tanjid | Byte Craft 05 | তারাবাড়িয়া PRO</p>
-</div>
+<div class="top">🌦️ তারাবাড়িয়া আবহাওয়া অফিস - অ্যাডমিন</div>
 
-<!-- লগইন বক্স -->
+<h1 style="text-align:center;margin-top:12px">🔐 অ্যাডমিন প্যানেল</h1>
+<p style="text-align:center;opacity:.8">পরিচালক: শিহাব তানজিদ | Byte Craft 05</p>
+
+<!-- ================= লগইন ================= -->
 <div class="card" id="loginBox">
-  <h3>🔑 পাসওয়ার্ড দাও</h3>
-  <input type="password" id="pass" placeholder="পাসওয়ার্ড: shihab123">
+  <h3>পাসওয়ার্ড দাও</h3>
+  <input type="password" id="pass" placeholder="পাসওয়ার্ড লিখো" onkeydown="if(event.key==='Enter')login()">
   <button onclick="login()">ঢুকো</button>
-  <p id="msg" class="red"></p>
+  <p id="msg" style="color:#f87171"></p>
+  <p style="opacity:.6;font-size:13px;margin-top:6px">পাসওয়ার্ড: shihab123</p>
 </div>
 
-<!-- মূল প্যানেল -->
+<!-- ================= প্যানেল ================= -->
 <div id="panel" style="display:none">
 
+  <!-- নোটিশ -->
   <div class="card">
-    <h2>📢 নোটিশ দাও</h2>
-    <p class="small">এখানে লিখলে তোমার সাইটের উপরে নোটিশ দেখা যাবে।</p>
-    <textarea id="notice" rows="3" placeholder="যেমন: কাল ভারী বৃষ্টি হবে, সবাই সাবধানে থাকো..."></textarea>
-    <button onclick="saveNotice()">✅ নোটিশ সেভ করো</button>
-    <p id="nmsg" class="green"></p>
+    <h2>📢 অফিসের নোটিশ দাও - সবাই দেখবে</h2>
+
+    <textarea id="notice" rows="3"
+      placeholder="নোটিশ লিখো... যেমন: কাল সকালে ভারী বৃষ্টি হবে, সবাই সাবধানে থাকবেন"></textarea>
+
+    <p style="opacity:.8;font-size:14px">তাড়াতাড়ি লিখতে চাইলে নিচের একটায় চাপ দাও:</p>
+
+    <div class="quick">
+      <button onclick="setQuick('⚠️ কাল ভারী বৃষ্টি হতে পারে, সবাই সাবধানে থাকবেন। ছাতা নিয়ে বের হবেন।')">🌧️ ভারী বৃষ্টি</button>
+      <button onclick="setQuick('⛈️ ঝড় আসছে, সবাই ঘরে থাকুন, গাছের নিচে দাঁড়াবেন না।')">⛈️ ঝড়</button>
+      <button onclick="setQuick('🌫️ কাল সকালে ঘন কুয়াশা থাকবে, গাড়ি আস্তে চালাবেন।')">🌫️ কুয়াশা</button>
+      <button onclick="setQuick('☀️ আজ আবহাওয়া ভালো থাকবে, বাইরে ঘুরতে পারবেন।')">☀️ ভালো আবহাওয়া</button>
+    </div>
+
+    <button onclick="saveNotice()">✅ নোটিশ পাবলিশ করো</button>
+    <button onclick="deleteNotice()" style="background:#ef4444;color:#fff">🗑️ নোটিশ মুছে ফেলো</button>
+
+    <p id="nmsg" style="color:#4ade80"></p>
+
+    <div class="live">
+      <b>👁️ এখন সাইটে কি নোটিশ চলছে:</b>
+      <div id="currentNotice">লোড হচ্ছে...</div>
+    </div>
   </div>
 
+  <!-- লাইভ আবহাওয়া -->
   <div class="card">
-    <h2>👥 কে কখন ঢুকছে</h2>
-    <p>মোট ভিজিট: <b id="total" style="color:#facc15;font-size:20px">0</b></p>
-    <button onclick="show()" style="background:#fff">🔄 রিফ্রেশ করো</button>
-    <div id="list" style="margin-top:10px"></div>
-    <button style="background:#ef4444;color:#fff" onclick="clearData()">🗑️ সব ডাটা মুছে ফেলো</button>
+    <h2>🌦️ এখন আবহাওয়া কেমন?</h2>
+    <div id="liveWeather">লোড হচ্ছে...</div>
+    <button onclick="loadWeather()" style="background:#fff">🔄 আবার দেখো</button>
   </div>
 
+  <!-- ফিরে যাওয়া -->
   <div class="card">
-    <h2>📁 তোমার ফাইলগুলা</h2>
-    <div class="box">📄 <b>index.html</b> - আসল সাইট, মানুষ এইটা দেখে</div>
-    <div class="box">🔐 <b>admin.html</b> - অ্যাডমিন প্যানেল, এইটা তুমি দেখো</div>
-    <div class="box">📄 <b>manifest.webmanifest</b> - অ্যাপ ইনস্টল করার ফাইল</div>
-    <div class="box">📄 <b>sw.js</b> - অফলাইনে চলার ফাইল</div>
-  </div>
-
-  <div class="card">
-    <h2>⚙️ তোমার সার্ভার</h2>
-    <div class="box">🌐 সাইট: byte-craft05.github.io/TARABARIEA-WEATHER-V2/</div>
-    <div class="box">🔐 অ্যাডমিন: .../admin.html</div>
-    <div class="box">👤 মালিক: Shihab Tanjid</div>
-    <div class="box">📍 এলাকা: তারাবাড়িয়া, লোহাগড়া, রাজশাহী</div>
-    <button onclick="location.href='index.html'">⬅️ সাইটে ফিরে যাও</button>
+    <button onclick="location.href='index.html'">⬅️ আসল সাইটে ফিরে যাও</button>
   </div>
 
 </div>
 
 <script>
+/* ============================================================
+   তারাবাড়িয়া আবহাওয়া অফিস - অ্যাডমিন প্যানেল স্ক্রিপ্ট
+   ============================================================ */
+
+const FB = "https://tarabaria-weather-default-rtdb.firebaseio.com";
+
 /* ---------- লগইন ---------- */
-function login(){
-  var pass = document.getElementById('pass').value;
-  if(pass === 'shihab123'){
+function login() {
+  const pass = document.getElementById('pass').value;
+
+  if (pass === 'shihab123') {
     document.getElementById('loginBox').style.display = 'none';
     document.getElementById('panel').style.display = 'block';
-    document.getElementById('msg').innerText = '';
-    show();
+    loadCurrent();
+    loadWeather();
   } else {
-    document.getElementById('msg').innerText = '❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করো।';
+    document.getElementById('msg').innerText = '❌ ভুল পাসওয়ার্ড';
   }
 }
 
-/* ---------- নোটিশ সেভ ---------- */
-function saveNotice(){
-  var n = document.getElementById('notice').value.trim();
-  if(!n){
-    alert('আগে নোটিশ লিখো');
-    return;
-  }
-  localStorage.setItem('myNotice', n);
-  document.getElementById('nmsg').innerText = '✅ নোটিশ সেভ হয়ে গেছে! এখন সাইটে গিয়ে দেখো।';
+/* ---------- দ্রুত নোটিশ বসানো ---------- */
+function setQuick(t) {
+  document.getElementById('notice').value = t;
 }
 
-/* ---------- ভিজিট লিস্ট দেখাও ---------- */
-function show(){
-  var v = [];
-  try{
-    v = JSON.parse(localStorage.getItem('visits') || '[]');
-  }catch(e){
-    v = [];
+/* ---------- চলমান নোটিশ দেখা ---------- */
+async function loadCurrent() {
+  try {
+    const r = await fetch(FB + "/notice.json");
+    const j = await r.json();
+    document.getElementById('currentNotice').innerText =
+      (j && j.text) ? j.text : "কোনো নোটিশ চলছে না";
+  } catch (e) {
+    document.getElementById('currentNotice').innerText = "লোড হয় নাই";
   }
-
-  document.getElementById('total').innerText = v.length;
-
-  var h = '';
-  if(v.length === 0){
-    h = '<div class="box">এখনো কেউ ঢুকে নাই। তুমি সাইটে ঢুকলেই এখানে আসবে।</div>';
-  } else {
-    v.slice(-20).reverse().forEach(function(x){
-      var t = (x && x.time) ? x.time : 'অজানা সময়';
-      h += '<div class="box">👤 একজন ভিজিটর - ' + t + '</div>';
-    });
-  }
-
-  document.getElementById('list').innerHTML = h;
-  document.getElementById('notice').value = localStorage.getItem('myNotice') || '';
 }
 
-/* ---------- ডাটা ক্লিয়ার ---------- */
-function clearData(){
-  if(confirm('সব ভিজিট ডাটা মুছে দিবো?')){
-    localStorage.removeItem('visits');
-    show();
+/* ---------- নোটিশ পাবলিশ ---------- */
+async function saveNotice() {
+  const t = document.getElementById('notice').value.trim();
+  if (!t) return alert('আগে নোটিশ লিখো');
+
+  await fetch(FB + "/notice.json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: t })
+  });
+
+  document.getElementById('nmsg').innerText =
+    '✅ নোটিশ পাবলিশ হয়ে গেছে! এখন সবার সাইটে দেখা যাবে।';
+  loadCurrent();
+}
+
+/* ---------- নোটিশ মুছে ফেলা ---------- */
+async function deleteNotice() {
+  await fetch(FB + "/notice.json", { method: "DELETE" });
+  document.getElementById('nmsg').innerText = '✅ নোটিশ মুছে ফেলা হয়েছে।';
+  loadCurrent();
+}
+
+/* ---------- লাইভ আবহাওয়া (তারাবাড়িয়া) ---------- */
+async function loadWeather() {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=24.55&longitude=88.45` +
+      `&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m` +
+      `&timezone=Asia%2FDhaka`;
+
+    const d = await (await fetch(url)).json();
+    const c = d.current;
+
+    document.getElementById('liveWeather').innerHTML =
+      "🌡️ তাপমাত্রা: " + Math.round(c.temperature_2m) + "°C<br>" +
+      "💧 আর্দ্রতা: " + c.relative_humidity_2m + "%<br>" +
+      "💨 বাতাস: " + Math.round(c.wind_speed_10m) + " km/h<br>" +
+      "☁️ অবস্থা কোড: " + c.weather_code;
+
+  } catch (e) {
+    document.getElementById('liveWeather').innerText = "লোড হয় নাই";
   }
 }
 </script>
-
 </body>
 </html>
