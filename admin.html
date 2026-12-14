@@ -1,168 +1,175 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>আবহাওয়া অফিস - অ্যাডমিন প্যানেল</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"Hind Siliguri",Arial,sans-serif}
-  body{background:#020617;color:#fff;padding:14px}
-
-  .top{background:#facc15;color:#111;text-align:center;padding:10px;border-radius:12px;font-weight:900}
-
-  .card{background:#1e293b;border-radius:16px;padding:16px;margin:12px 0}
-
-  input,textarea,select{width:100%;padding:13px;border-radius:10px;border:0;margin:8px 0;font-size:16px}
-
-  button{width:100%;padding:13px;border:0;border-radius:12px;background:#facc15;font-weight:900;font-size:16px;margin-top:8px}
-
-  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .quick button{background:#334155;color:#fff;font-size:14px}
-
-  .live{background:#14532d;border:1px solid #22c55e;border-radius:12px;padding:12px;margin-top:10px;line-height:1.6}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাডমিন প্যানেল | ভিজিটর ট্র্যাকিং</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans Bengali', sans-serif; }
+        body { background: #0f172a; color: #e2e8f0; padding: 24px; min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { font-size: 1.6rem; margin-bottom: 8px; color: #38bdf8; }
+        .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 24px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat { background: #1e293b; border-radius: 14px; padding: 20px; border: 1px solid #334155; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .stat .label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .stat .value { font-size: 2.2rem; font-weight: 700; }
+        .stat.active .value { color: #10b981; }
+        .stat.total .value { color: #3b82f6; }
+        .stat.today .value { color: #f59e0b; }
+        .stat.mobile .value { color: #a78bfa; }
+        .card { background: #1e293b; border-radius: 14px; padding: 20px; border: 1px solid #334155; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .card h2 { font-size: 1.1rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #334155; color: #cbd5e1; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #334155; }
+        th { color: #94a3b8; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+        tr:hover { background: #263449; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .badge.online { background: #10b98122; color: #10b981; border: 1px solid #10b98155; }
+        .badge.offline { background: #64748b22; color: #94a3b8; border: 1px solid #64748b55; }
+        .refresh-info { font-size: 0.8rem; color: #64748b; margin-top: 16px; text-align: center; }
+        .live-dot { display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; margin-right: 6px; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <h1>🔐 অ্যাডমিন প্যানেল</h1>
+        <p class="subtitle">তারাবাড়িয়া আবহাওয়া স্টেশন • লাইভ ভিজিটর ট্র্যাকিং</p>
 
-<div class="top">🌦️ তারাবাড়িয়া আবহাওয়া অফিস - অ্যাডমিন</div>
+        <div class="stats">
+            <div class="stat active">
+                <div class="label">🟢 এই মুহূর্তে অনলাইনে</div>
+                <div class="value" id="activeCount">--</div>
+            </div>
+            <div class="stat total">
+                <div class="label">👥 মোট ভিজিট</div>
+                <div class="value" id="totalCount">--</div>
+            </div>
+            <div class="stat today">
+                <div class="label">📅 আজকের ভিজিট</div>
+                <div class="value" id="todayCount">--</div>
+            </div>
+            <div class="stat mobile">
+                <div class="label">📱 মোবাইল ইউজার</div>
+                <div class="value" id="mobileCount">--</div>
+            </div>
+        </div>
 
-<h1 style="text-align:center;margin-top:12px">🔐 অ্যাডমিন প্যানেল</h1>
-<p style="text-align:center;opacity:.8">পরিচালক: শিহাব তানজিদ | Byte Craft 05</p>
+        <div class="card">
+            <h2>👥 ভিজিটর তালিকা (শেষ ৫০ জন)</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>স্ট্যাটাস</th>
+                            <th>ডিভাইস</th>
+                            <th>ব্রাউজার</th>
+                            <th>স্ক্রিন</th>
+                            <th>ভাষা</th>
+                            <th>কোথা থেকে এসেছে</th>
+                            <th>প্রথম ভিজিট</th>
+                            <th>শেষ দেখা</th>
+                        </tr>
+                    </thead>
+                    <tbody id="visitorTable">
+                        <tr><td colspan="8" style="text-align:center;color:#64748b;">লোড হচ্ছে...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-<!-- ================= লগইন ================= -->
-<div class="card" id="loginBox">
-  <h3>পাসওয়ার্ড দাও</h3>
-  <input type="password" id="pass" placeholder="পাসওয়ার্ড লিখো" onkeydown="if(event.key==='Enter')login()">
-  <button onclick="login()">ঢুকো</button>
-  <p id="msg" style="color:#f87171"></p>
-  <p style="opacity:.6;font-size:13px;margin-top:6px">পাসওয়ার্ড: shihab123</p>
-</div>
-
-<!-- ================= প্যানেল ================= -->
-<div id="panel" style="display:none">
-
-  <!-- নোটিশ -->
-  <div class="card">
-    <h2>📢 অফিসের নোটিশ দাও - সবাই দেখবে</h2>
-
-    <textarea id="notice" rows="3"
-      placeholder="নোটিশ লিখো... যেমন: কাল সকালে ভারী বৃষ্টি হবে, সবাই সাবধানে থাকবেন"></textarea>
-
-    <p style="opacity:.8;font-size:14px">তাড়াতাড়ি লিখতে চাইলে নিচের একটায় চাপ দাও:</p>
-
-    <div class="quick">
-      <button onclick="setQuick('⚠️ কাল ভারী বৃষ্টি হতে পারে, সবাই সাবধানে থাকবেন। ছাতা নিয়ে বের হবেন।')">🌧️ ভারী বৃষ্টি</button>
-      <button onclick="setQuick('⛈️ ঝড় আসছে, সবাই ঘরে থাকুন, গাছের নিচে দাঁড়াবেন না।')">⛈️ ঝড়</button>
-      <button onclick="setQuick('🌫️ কাল সকালে ঘন কুয়াশা থাকবে, গাড়ি আস্তে চালাবেন।')">🌫️ কুয়াশা</button>
-      <button onclick="setQuick('☀️ আজ আবহাওয়া ভালো থাকবে, বাইরে ঘুরতে পারবেন।')">☀️ ভালো আবহাওয়া</button>
+        <div class="refresh-info">
+            <span class="live-dot"></span>
+            রিয়েল-টাইম আপডেট • সর্বশেষ: <span id="lastUpdate">--</span>
+        </div>
     </div>
 
-    <button onclick="saveNotice()">✅ নোটিশ পাবলিশ করো</button>
-    <button onclick="deleteNotice()" style="background:#ef4444;color:#fff">🗑️ নোটিশ মুছে ফেলো</button>
+    <script type="module">
+        // Firebase SDK ইমপোর্ট
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    <p id="nmsg" style="color:#4ade80"></p>
+        // আপনার Firebase কনফিগারেশন
+        const firebaseConfig = {
+            apiKey: "AIzaSyATDK0VQx7DvES8Y0LsLNYYtJn2n7602Ac",
+            authDomain: "shihab-7fe0d.firebaseapp.com",
+            databaseURL: "https://shihab-7fe0d-default-rtdb.firebaseio.com",
+            projectId: "shihab-7fe0d",
+            storageBucket: "shihab-7fe0d.firebasestorage.app",
+            messagingSenderId: "363786427271",
+            appId: "1:363786427271:web:82a832244cca35ef9a1122",
+            measurementId: "G-SQGDVCVESF"
+        };
 
-    <div class="live">
-      <b>👁️ এখন সাইটে কি নোটিশ চলছে:</b>
-      <div id="currentNotice">লোড হচ্ছে...</div>
-    </div>
-  </div>
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const visitorsRef = ref(db, 'visitors');
 
-  <!-- লাইভ আবহাওয়া -->
-  <div class="card">
-    <h2>🌦️ এখন আবহাওয়া কেমন?</h2>
-    <div id="liveWeather">লোড হচ্ছে...</div>
-    <button onclick="loadWeather()" style="background:#fff">🔄 আবার দেখো</button>
-  </div>
+        const ACTIVE_TIMEOUT = 2 * 60 * 1000; // ২ মিনিট
 
-  <!-- ফিরে যাওয়া -->
-  <div class="card">
-    <button onclick="location.href='index.html'">⬅️ আসল সাইটে ফিরে যাও</button>
-  </div>
+        function getBrowser(ua) {
+            if (!ua) return 'Unknown';
+            if (ua.includes('Edg')) return 'Edge';
+            if (ua.includes('Chrome')) return 'Chrome';
+            if (ua.includes('Firefox')) return 'Firefox';
+            if (ua.includes('Safari')) return 'Safari';
+            return 'Unknown';
+        }
 
-</div>
+        function timeAgo(ts) {
+            if (!ts) return '--';
+            const sec = Math.floor((Date.now() - ts) / 1000);
+            if (sec < 60) return `${sec} সেকেন্ড আগে`;
+            if (sec < 3600) return `${Math.floor(sec / 60)} মিনিট আগে`;
+            if (sec < 86400) return `${Math.floor(sec / 3600)} ঘণ্টা আগে`;
+            return `${Math.floor(sec / 86400)} দিন আগে`;
+        }
 
-<script>
-/* ============================================================
-   তারাবাড়িয়া আবহাওয়া অফিস - অ্যাডমিন প্যানেল স্ক্রিপ্ট
-   ============================================================ */
+        function formatTime(ts) {
+            if (!ts) return '--';
+            return new Date(ts).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        }
 
-const FB = "https://tarabaria-weather-default-rtdb.firebaseio.com";
+        // রিয়েল-টাইম লিসেনার
+        onValue(visitorsRef, (snapshot) => {
+            const data = snapshot.val() || {};
+            const now = Date.now();
+            const todayStart = new Date().setHours(0, 0, 0, 0);
 
-/* ---------- লগইন ---------- */
-function login() {
-  const pass = document.getElementById('pass').value;
+            const visitors = Object.entries(data).map(([id, v]) => ({
+                id, ...v,
+                isActive: (now - (v.lastSeen || 0)) < ACTIVE_TIMEOUT
+            }));
 
-  if (pass === 'shihab123') {
-    document.getElementById('loginBox').style.display = 'none';
-    document.getElementById('panel').style.display = 'block';
-    loadCurrent();
-    loadWeather();
-  } else {
-    document.getElementById('msg').innerText = '❌ ভুল পাসওয়ার্ড';
-  }
-}
+            document.getElementById('activeCount').textContent = visitors.filter(v => v.isActive).length;
+            document.getElementById('totalCount').textContent = visitors.length;
+            document.getElementById('todayCount').textContent = visitors.filter(v => (v.firstVisit || 0) >= todayStart).length;
+            document.getElementById('mobileCount').textContent = visitors.filter(v => v.device === 'Mobile').length;
 
-/* ---------- দ্রুত নোটিশ বসানো ---------- */
-function setQuick(t) {
-  document.getElementById('notice').value = t;
-}
+            const sorted = visitors.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0)).slice(0, 50);
+            const tbody = document.getElementById('visitorTable');
 
-/* ---------- চলমান নোটিশ দেখা ---------- */
-async function loadCurrent() {
-  try {
-    const r = await fetch(FB + "/notice.json");
-    const j = await r.json();
-    document.getElementById('currentNotice').innerText =
-      (j && j.text) ? j.text : "কোনো নোটিশ চলছে না";
-  } catch (e) {
-    document.getElementById('currentNotice').innerText = "লোড হয় নাই";
-  }
-}
+            if (sorted.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">এখনো কোনো ভিজিটর নেই</td></tr>';
+                return;
+            }
 
-/* ---------- নোটিশ পাবলিশ ---------- */
-async function saveNotice() {
-  const t = document.getElementById('notice').value.trim();
-  if (!t) return alert('আগে নোটিশ লিখো');
+            tbody.innerHTML = sorted.map(v => `
+                <tr>
+                    <td><span class="badge ${v.isActive ? 'online' : 'offline'}">${v.isActive ? '● অনলাইন' : '○ অফলাইন'}</span></td>
+                    <td>${v.device === 'Mobile' ? '📱 মোবাইল' : '💻 ডেস্কটপ'}</td>
+                    <td>${getBrowser(v.userAgent)}</td>
+                    <td>${v.screen || '--'}</td>
+                    <td>${v.language || '--'}</td>
+                    <td>${v.referrer === 'Direct' ? 'সরাসরি' : '🔗 ' + (v.referrer || '').substring(0, 30)}</td>
+                    <td>${formatTime(v.firstVisit)}</td>
+                    <td>${timeAgo(v.lastSeen)}</td>
+                </tr>
+            `).join('');
 
-  await fetch(FB + "/notice.json", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: t })
-  });
-
-  document.getElementById('nmsg').innerText =
-    '✅ নোটিশ পাবলিশ হয়ে গেছে! এখন সবার সাইটে দেখা যাবে।';
-  loadCurrent();
-}
-
-/* ---------- নোটিশ মুছে ফেলা ---------- */
-async function deleteNotice() {
-  await fetch(FB + "/notice.json", { method: "DELETE" });
-  document.getElementById('nmsg').innerText = '✅ নোটিশ মুছে ফেলা হয়েছে।';
-  loadCurrent();
-}
-
-/* ---------- লাইভ আবহাওয়া (তারাবাড়িয়া) ---------- */
-async function loadWeather() {
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=24.55&longitude=88.45` +
-      `&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m` +
-      `&timezone=Asia%2FDhaka`;
-
-    const d = await (await fetch(url)).json();
-    const c = d.current;
-
-    document.getElementById('liveWeather').innerHTML =
-      "🌡️ তাপমাত্রা: " + Math.round(c.temperature_2m) + "°C<br>" +
-      "💧 আর্দ্রতা: " + c.relative_humidity_2m + "%<br>" +
-      "💨 বাতাস: " + Math.round(c.wind_speed_10m) + " km/h<br>" +
-      "☁️ অবস্থা কোড: " + c.weather_code;
-
-  } catch (e) {
-    document.getElementById('liveWeather').innerText = "লোড হয় নাই";
-  }
-}
-</script>
+            document.getElementById('lastUpdate').textContent = formatTime(Date.now());
+        });
+    </script>
 </body>
 </html>
