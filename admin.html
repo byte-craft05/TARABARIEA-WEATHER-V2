@@ -3,47 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>অ্যাডমিন প্যানেল | ভিজিটর ট্র্যাকিং</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans Bengali', sans-serif; }
         body { background: #0f172a; color: #e2e8f0; padding: 24px; min-height: 100vh; }
         .container { max-width: 1250px; margin: 0 auto; }
-        h1 { font-size: 1.6rem; margin-bottom: 8px; color: #38bdf8; }
-        .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 24px; }
 
-        /* Stats */
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        /* ===== LOGIN SCREEN ===== */
+        .login-screen { position: fixed; inset: 0; z-index: 9999; background: #0f172a; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 30px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; }
+        .login-box .lock-icon { font-size: 3rem; margin-bottom: 10px; }
+        .login-box h2 { color: #38bdf8; font-size: 1.35rem; margin-bottom: 6px; }
+        .login-box p { color: #94a3b8; font-size: 0.82rem; margin-bottom: 18px; }
+        .login-input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 0.95rem; margin-bottom: 12px; outline: none; }
+        .login-input:focus { border-color: #38bdf8; }
+        .login-btn { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #3b82f6; color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
+        .login-btn:hover { background: #2563eb; }
+        .login-btn:disabled { background: #475569; cursor: not-allowed; }
+        .skip-btn { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: transparent; color: #cbd5e1; font-weight: 600; font-size: 0.82rem; cursor: pointer; margin-top: 10px; }
+        .skip-btn:hover { background: #334155; }
+        .login-error { color: #f87171; font-size: 0.8rem; margin-top: 10px; min-height: 20px; }
+        .login-help { color: #64748b; font-size: 0.72rem; margin-top: 14px; line-height: 1.6; text-align: left; background: #0f172a; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; }
+
+        /* ===== HEADER ===== */
+        .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+        .admin-header-left h1 { font-size: 1.6rem; color: #38bdf8; }
+        .admin-header-left p { color: #64748b; font-size: 0.88rem; margin-top: 4px; }
+        .admin-header-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .admin-email-badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; color: #94a3b8; }
+        .logout-btn { background: #ef4444; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+        .logout-btn:hover { background: #dc2626; }
+
+        /* ===== SYSTEM BANNER ===== */
+        .sys-banner { display: none; padding: 14px 18px; border-radius: 12px; margin: 14px 0; font-size: 0.88rem; line-height: 1.6; }
+        .sys-banner.warn { display: block; background: rgba(245,158,11,0.15); border: 1px solid #f59e0b; color: #fbbf24; }
+        .sys-banner.error { display: block; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; }
+
+        /* ===== STATS ===== */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 20px 0 24px; }
         .stat { background: #1e293b; border-radius: 14px; padding: 18px; border: 1px solid #334155; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
         .stat .label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-        .stat .value { font-size: 2rem; font-weight: 700; }
+        .stat .value { font-size: 1.9rem; font-weight: 700; }
         .stat.active .value { color: #10b981; }
         .stat.unique .value { color: #3b82f6; }
         .stat.views .value { color: #f59e0b; }
         .stat.today .value { color: #ec4899; }
         .stat.mobile .value { color: #a78bfa; }
+        .stat.session .value { color: #06b6d4; }
+        .stat.bounce .value { color: #f97316; }
 
-        /* Cards & Grids */
+        /* ===== CARDS & GRIDS ===== */
         .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 16px; }
-        .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 16px; }
         .card { background: #1e293b; border-radius: 14px; padding: 20px; border: 1px solid #334155; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
         .card h2 { font-size: 1.05rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #334155; color: #cbd5e1; }
 
-        /* Broadcast Form */
+        /* ===== FORMS & BUTTONS ===== */
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 6px; }
         .form-control { width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
         .form-control:focus { outline: none; border-color: #38bdf8; }
         .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-        .btn { padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .btn { padding: 10px 16px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.82rem; transition: 0.2s; }
         .btn-primary { background: #3b82f6; color: #fff; }
         .btn-primary:hover { background: #2563eb; }
         .btn-danger { background: #ef4444; color: #fff; }
         .btn-danger:hover { background: #dc2626; }
         .btn-secondary { background: #334155; color: #e2e8f0; }
         .btn-secondary:hover { background: #475569; }
+        .btn-success { background: #10b981; color: #fff; }
+        .btn-success:hover { background: #059669; }
 
-        /* API Status */
+        /* ===== API MONITOR ===== */
         .api-box { display: flex; flex-direction: column; gap: 10px; }
         .api-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; font-size: 0.88rem; }
         .api-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.82rem; }
@@ -51,66 +84,91 @@
         .api-status.fail { color: #ef4444; }
         .api-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
-        /* Charts */
-        .chart-box { position: relative; height: 190px; width: 100%; }
+        /* ===== CHARTS ===== */
+        .chart-box { position: relative; height: 185px; width: 100%; }
 
-        /* Table */
+        /* ===== FILTERS ===== */
+        .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+        .filter-bar select, .filter-bar input { background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; }
+
+        /* ===== TABLE ===== */
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
         th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #334155; white-space: nowrap; }
         th { color: #94a3b8; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
         tr:hover { background: #263449; }
+        tr.new-visitor { background: rgba(16, 185, 129, 0.18) !important; animation: flashRow 1s ease; }
+        @keyframes flashRow { from { background: rgba(16,185,129,0.5); } to { background: rgba(16,185,129,0.18); } }
         .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
         .badge.online { background: #10b98122; color: #10b981; border: 1px solid #10b98155; }
         .badge.offline { background: #64748b22; color: #94a3b8; border: 1px solid #64748b55; }
         .badge.bd { background: #10b98122; color: #10b981; }
         .badge.foreign { background: #f59e0b22; color: #f59e0b; }
+        .del-btn { background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 4px; }
+        .del-btn:hover { background: #ef444422; }
 
         .refresh-info { font-size: 0.8rem; color: #64748b; margin-top: 16px; text-align: center; }
         .live-dot { display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; margin-right: 6px; }
         @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-        @media (max-width: 768px) {
-            .grid-2 { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🔐 অ্যাডমিন প্যানেল</h1>
-        <p class="subtitle">তারাবাড়িয়া আবহাওয়া স্টেশন • লাইভ ভিজিটর ট্র্যাকিং ও কন্ট্রোল</p>
 
-        <!-- TOP STATS -->
-        <div class="stats">
-            <div class="stat active">
-                <div class="label">🟢 এই মুহূর্তে অনলাইনে</div>
-                <div class="value" id="activeCount">--</div>
+    <!-- ===== LOGIN SCREEN ===== -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-box">
+            <div class="lock-icon">🔐</div>
+            <h2>অ্যাডমিন লগইন</h2>
+            <p>তারাবাড়িয়া আবহাওয়া স্টেশন কন্ট্রোল প্যানেল</p>
+            <input type="email" id="emailInput" class="login-input" placeholder="ইমেইল (যেমন: admin@gmail.com)" autocomplete="username">
+            <input type="password" id="passInput" class="login-input" placeholder="পাসওয়ার্ড..." autocomplete="current-password">
+            <button class="login-btn" id="loginBtn" onclick="tryLogin()">প্রবেশ করুন</button>
+            <div id="loginError" class="login-error"></div>
+            <button class="skip-btn" onclick="skipLogin()">⚡ লগইন ছাড়া প্যানেল খুলুন (টেস্ট মোড)</button>
+            <div class="login-help">
+                <b>💡 লগইন কাজ না করলে:</b><br>
+                ১. Firebase Console → Authentication → Sign-in method → <b>Email/Password</b> Enable করুন।<br>
+                ২. Users ট্যাবে <b>Add user</b> দিয়ে ইমেইল ও পাসওয়ার্ড তৈরি করুন।<br>
+                ৩. অথবা টেস্ট করতে চাইলে Rules-এ <code>".read": true, ".write": true</code> দিয়ে উপরের "টেস্ট মোড" বাটনে ক্লিক করুন।
             </div>
-            <div class="stat unique">
-                <div class="label">👥 ইউনিক ভিজিটর</div>
-                <div class="value" id="uniqueCount">--</div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN APP ===== -->
+    <div id="adminApp" class="container" style="display:none;">
+        <div class="admin-header">
+            <div class="admin-header-left">
+                <h1>🔐 অ্যাডমিন প্যানেল</h1>
+                <p>তারাবাড়িয়া আবহাওয়া স্টেশন • লাইভ ভিজিটর ট্র্যাকিং ও কন্ট্রোল</p>
             </div>
-            <div class="stat views">
-                <div class="label">👁️ মোট পেজভিউ</div>
-                <div class="value" id="totalViews">--</div>
-            </div>
-            <div class="stat today">
-                <div class="label">📅 আজকের নতুন ভিজিটর</div>
-                <div class="value" id="todayCount">--</div>
-            </div>
-            <div class="stat mobile">
-                <div class="label">📱 মোবাইল ইউজার</div>
-                <div class="value" id="mobileCount">--</div>
+            <div class="admin-header-right">
+                <span class="admin-email-badge" id="adminEmailBadge">--</span>
+                <button class="logout-btn" onclick="logoutAdmin()">🚪 লগআউট</button>
             </div>
         </div>
 
-        <!-- BROADCAST & API STATUS -->
+        <!-- System Alert Banner -->
+        <div id="sysBanner" class="sys-banner"></div>
+
+        <!-- TOP STATS -->
+        <div class="stats">
+            <div class="stat active"><div class="label">🟢 অনলাইনে</div><div class="value" id="activeCount">--</div></div>
+            <div class="stat unique"><div class="label">👥 ইউনিক ভিজিটর</div><div class="value" id="uniqueCount">--</div></div>
+            <div class="stat views"><div class="label">👁️ মোট পেজভিউ</div><div class="value" id="totalViews">--</div></div>
+            <div class="stat today"><div class="label">📅 আজকের ভিজিটর</div><div class="value" id="todayCount">--</div></div>
+            <div class="stat mobile"><div class="label">📱 মোবাইল</div><div class="value" id="mobileCount">--</div></div>
+            <div class="stat session"><div class="label">⏱️ গড় সেশন</div><div class="value" id="avgSession">--</div></div>
+            <div class="stat bounce"><div class="label">↩️ বাউন্স রেট</div><div class="value" id="bounceRate">--</div></div>
+        </div>
+
+        <!-- BROADCAST & API -->
         <div class="grid-2">
-            <!-- Broadcast -->
             <div class="card">
-                <h2>📢 জরুরি নোটিশ ব্রডকাস্ট (মেইন সাইটে দেখাবে)</h2>
+                <h2>📢 জরুরি নোটিশ ব্রডকাস্ট</h2>
                 <div class="form-group">
-                    <label>নোটিশের ধরন (রঙ)</label>
+                    <label>নোটিশের ধরন</label>
                     <select id="bcType" class="form-control">
                         <option value="info">🔵 তথ্য (নীল)</option>
                         <option value="warning">🟡 সতর্কতা (হলুদ)</option>
@@ -118,75 +176,65 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>নোটিশের লেখা (বাংলা)</label>
-                    <textarea id="bcMessage" class="form-control" rows="3" placeholder="যেমন: আজ বিকাল ৪টায় ভারী বৃষ্টির সম্ভাবনা, সতর্ক থাকুন।"></textarea>
+                    <label>নোটিশের লেখা</label>
+                    <textarea id="bcMessage" class="form-control" rows="3" placeholder="যেমন: আজ বিকাল ৪টায় ভারী বৃষ্টির সম্ভাবনা..."></textarea>
                 </div>
-                <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                <div class="form-group" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <input type="checkbox" id="bcActive" checked style="width:18px;height:18px;">
-                    <label for="bcActive" style="margin:0; color:#e2e8f0;">ব্রডকাস্ট চালু রাখুন (মেইন সাইটে ব্যানার দেখাবে)</label>
+                    <label for="bcActive" style="margin:0; color:#e2e8f0;">ব্রডকাস্ট চালু রাখুন</label>
+                </div>
+                <div class="form-group">
+                    <label>মেয়াদ শেষ (ঐচ্ছিক)</label>
+                    <input type="datetime-local" id="bcExpires" class="form-control">
+                    <small style="color:#64748b; font-size:0.7rem;">খালি রাখলে মেয়াদ শেষ হবে না। নির্দিষ্ট সময় পার হলে ব্যানার নিজে বন্ধ হবে।</small>
                 </div>
                 <div class="btn-row">
-                    <button class="btn btn-primary" onclick="publishBroadcast()">📤 ব্রডকাস্ট পাঠান / আপডেট</button>
-                    <button class="btn btn-danger" onclick="clearBroadcast()">🗑️ ব্যানার বন্ধ করুন</button>
+                    <button class="btn btn-primary" onclick="publishBroadcast()">📤 ব্রডকাস্ট পাঠান</button>
+                    <button class="btn btn-danger" onclick="clearBroadcast()">🗑️ বন্ধ করুন</button>
                 </div>
                 <p id="bcStatus" style="font-size:0.78rem; color:#94a3b8; margin-top:10px;">বর্তমান অবস্থা: --</p>
             </div>
 
-            <!-- API Monitor -->
             <div class="card">
-                <h2>🛰️ Open-Meteo API স্ট্যাটাস মনিটর</h2>
+                <h2>🛰️ Open-Meteo API স্ট্যাটাস</h2>
                 <div class="api-box">
-                    <div class="api-item">
-                        <span>আবহাওয়া API (Open-Meteo)</span>
-                        <span class="api-status" id="apiWeatherStatus"><span class="api-dot"></span> চেক হচ্ছে...</span>
-                    </div>
-                    <div class="api-item">
-                        <span>রেসপন্স টাইম (Latency)</span>
-                        <strong id="apiLatency">-- ms</strong>
-                    </div>
-                    <div class="api-item">
-                        <span>বর্তমান তাপমাত্রা (পাবনা)</span>
-                        <strong id="apiTemp">--°C</strong>
-                    </div>
-                    <div class="api-item">
-                        <span>সর্বশেষ চেক</span>
-                        <strong id="apiLastCheck">--</strong>
-                    </div>
+                    <div class="api-item"><span>আবহাওয়া API</span><span class="api-status" id="apiWeatherStatus"><span class="api-dot"></span> চেক হচ্ছে...</span></div>
+                    <div class="api-item"><span>রেসপন্স টাইম</span><strong id="apiLatency">-- ms</strong></div>
+                    <div class="api-item"><span>বর্তমান তাপমাত্রা</span><strong id="apiTemp">--°C</strong></div>
+                    <div class="api-item"><span>সর্বশেষ চেক</span><strong id="apiLastCheck">--</strong></div>
                 </div>
-                <div class="btn-row">
-                    <button class="btn btn-secondary" onclick="checkApiStatus()">🔄 এখনই চেক করুন</button>
-                </div>
+                <div class="btn-row"><button class="btn btn-secondary" onclick="checkApiStatus()">🔄 চেক করুন</button></div>
             </div>
         </div>
 
-        <!-- CHARTS GRID -->
+        <!-- CHARTS -->
         <div class="grid-charts">
-            <div class="card">
-                <h2>📱 ডিভাইস (মোবাইল vs ডেস্কটপ)</h2>
-                <div class="chart-box"><canvas id="deviceChart"></canvas></div>
-            </div>
-            <div class="card">
-                <h2>🌐 ব্রাউজার</h2>
-                <div class="chart-box"><canvas id="browserChart"></canvas></div>
-            </div>
-            <div class="card">
-                <h2>🔗 ট্রাফিক সোর্স</h2>
-                <div class="chart-box"><canvas id="sourceChart"></canvas></div>
-            </div>
-            <div class="card">
-                <h2>🌍 দেশি vs বিদেশি (টাইমজোন)</h2>
-                <div class="chart-box"><canvas id="tzChart"></canvas></div>
-            </div>
+            <div class="card"><h2>📱 ডিভাইস</h2><div class="chart-box"><canvas id="deviceChart"></canvas></div></div>
+            <div class="card"><h2>🌐 ব্রাউজার</h2><div class="chart-box"><canvas id="browserChart"></canvas></div></div>
+            <div class="card"><h2>🔗 সোর্স</h2><div class="chart-box"><canvas id="sourceChart"></canvas></div></div>
+            <div class="card"><h2>🌍 দেশ</h2><div class="chart-box"><canvas id="countryChart"></canvas></div></div>
         </div>
 
         <div class="card">
-            <h2>🕒 দিনের কোন সময়ে বেশি ভিজিট হচ্ছে (ঘণ্টাভিত্তিক পেজভিউ - বাংলাদেশ সময়)</h2>
+            <h2>🕒 ঘণ্টাভিত্তিক পেজভিউ (বাংলাদেশ সময়)</h2>
             <div class="chart-box" style="height: 220px;"><canvas id="hourlyChart"></canvas></div>
         </div>
 
         <!-- VISITOR TABLE -->
         <div class="card">
-            <h2>👥 সাম্প্রতিক ভিজিটর তালিকা (সর্বশেষ সক্রিয় ৫০ জন)</h2>
+            <h2>👥 ভিজিটর তালিকা</h2>
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 সার্চ..." oninput="renderTable()">
+                <select id="filterSelect" onchange="renderTable()">
+                    <option value="all">সব ভিজিটর</option>
+                    <option value="online">শুধু অনলাইন</option>
+                    <option value="mobile">শুধু মোবাইল</option>
+                    <option value="bd">শুধু বাংলাদেশ</option>
+                    <option value="foreign">শুধু বিদেশি</option>
+                </select>
+                <button class="btn btn-success" onclick="exportCSV()">📥 CSV ডাউনলোড</button>
+                <button class="btn btn-danger" onclick="clearAllVisitors()">🗑️ সব মুছুন</button>
+            </div>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -194,32 +242,35 @@
                             <th>স্ট্যাটাস</th>
                             <th>ডিভাইস</th>
                             <th>ব্রাউজার</th>
-                            <th>টাইমজোন / অঞ্চল</th>
+                            <th>দেশ / শহর</th>
                             <th>স্ক্রিন</th>
                             <th>ভাষা</th>
-                            <th>কোথা থেকে এসেছে</th>
-                            <th>ভিজিট সংখ্যা</th>
+                            <th>সোর্স</th>
+                            <th>ভিজিট</th>
                             <th>প্রথম ভিজিট</th>
                             <th>শেষ দেখা</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody id="visitorTable">
-                        <tr><td colspan="10" style="text-align:center;color:#64748b;">লোড হচ্ছে...</td></tr>
+                        <tr><td colspan="11" style="text-align:center;color:#64748b;">লোড হচ্ছে...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
         <div class="refresh-info">
-            <span class="live-dot"></span>
-            রিয়েল-টাইম আপডেট • সর্বশেষ: <span id="lastUpdate">--</span>
+            <span class="live-dot"></span> রিয়েল-টাইম আপডেট • সর্বশেষ: <span id="lastUpdate">--</span>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import {
-            getDatabase, ref, onValue, set
+            getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getDatabase, ref, onValue, set, remove
         } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
@@ -234,17 +285,106 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getDatabase(app);
 
         const visitorsRef = ref(db, 'visitors');
         const metricsRef = ref(db, 'metrics');
         const broadcastRef = ref(db, 'broadcast');
 
-        const ACTIVE_TIMEOUT = 2 * 60 * 1000; // ২ মিনিট
+        const ACTIVE_TIMEOUT = 2 * 60 * 1000;
         const LAT = 23.95109, LON = 89.39582;
+        const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 
-        let deviceChart, browserChart, sourceChart, tzChart, hourlyChart;
+        let allVisitors = [];
+        let knownIds = new Set();
+        let firstLoad = true;
+        let highlightIds = new Set();
+        let currentUser = null;
+        let adminStarted = false;
 
+        let deviceChart, browserChart, sourceChart, countryChart, hourlyChart;
+
+        // ===== SYSTEM BANNER =====
+        function showBanner(msg, type = 'warn') {
+            const el = document.getElementById('sysBanner');
+            if (!el) return;
+            el.className = 'sys-banner ' + type;
+            el.innerHTML = msg;
+        }
+        function hideBanner() {
+            const el = document.getElementById('sysBanner');
+            if (el) el.className = 'sys-banner';
+        }
+
+        // ===== LOGIN =====
+        window.tryLogin = async function() {
+            const email = document.getElementById('emailInput').value.trim();
+            const pass = document.getElementById('passInput').value;
+            const btn = document.getElementById('loginBtn');
+            const err = document.getElementById('loginError');
+            if (!email || !pass) { err.textContent = 'ইমেইল ও পাসওয়ার্ড দিন'; return; }
+            btn.disabled = true; btn.textContent = 'লগইন হচ্ছে...';
+            err.textContent = '';
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (e) {
+                let m = 'লগইন ব্যর্থ।';
+                if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') m = 'ভুল ইমেইল বা পাসওয়ার্ড!';
+                else if (e.code === 'auth/operation-not-allowed') m = 'Firebase Auth-এ Email/Password চালু নেই!';
+                else if (e.code === 'auth/too-many-requests') m = 'অনেকবার ভুল চেষ্টা। কিছুক্ষণ পর চেষ্টা করুন।';
+                else m += ' ' + e.message;
+                err.textContent = m;
+            }
+            btn.disabled = false; btn.textContent = 'প্রবেশ করুন';
+        };
+
+        // লগইন ছাড়া প্যানেল খোলা (টেস্ট মোড / পাবলিক Rules)
+        window.skipLogin = function() {
+            sessionStorage.setItem('sihab_skip_login', '1');
+            openAdminPanel(null, true);
+        };
+
+        window.logoutAdmin = async function() {
+            if (!confirm('লগআউট করবেন?')) return;
+            sessionStorage.removeItem('sihab_skip_login');
+            try { await signOut(auth); } catch (e) {}
+            location.reload();
+        };
+
+        document.getElementById('passInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') window.tryLogin();
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                sessionStorage.removeItem('sihab_skip_login');
+                currentUser = user;
+                openAdminPanel(user, false);
+            } else {
+                if (sessionStorage.getItem('sihab_skip_login') === '1') {
+                    openAdminPanel(null, true);
+                } else {
+                    document.getElementById('loginScreen').style.display = 'flex';
+                    document.getElementById('adminApp').style.display = 'none';
+                }
+            }
+        });
+
+        function openAdminPanel(user, isSkip) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminApp').style.display = 'block';
+            document.getElementById('adminEmailBadge').textContent = user ? ('👤 ' + user.email) : '⚡ টেস্ট মোড (লগইন ছাড়া)';
+            if (!adminStarted) {
+                adminStarted = true;
+                startAdmin();
+            }
+            if (isSkip) {
+                showBanner('⚡ <b>টেস্ট মোড:</b> আপনি লগইন ছাড়া প্যানেল খুলেছেন। ডেটা দেখাতে Firebase Rules-এ <code>".read": true, ".write": true</code> থাকতে হবে।', 'warn');
+            }
+        }
+
+        // ===== HELPERS =====
         function getBrowser(ua) {
             if (!ua) return 'Unknown';
             if (ua.includes('Edg')) return 'Edge';
@@ -260,9 +400,7 @@
             if (u.includes('facebook') || u.includes('fb.') || u.includes('messenger')) return 'Facebook / Messenger';
             if (u.includes('google')) return 'Google';
             if (u.includes('youtube')) return 'YouTube';
-            try {
-                return new URL(refUrl).hostname;
-            } catch { return 'অন্যান্য'; }
+            try { return new URL(refUrl).hostname; } catch { return 'অন্যান্য'; }
         }
 
         function isBangladesh(tz) {
@@ -284,58 +422,59 @@
             return new Date(ts).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
         }
 
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine'; osc.frequency.value = 880;
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
         // ===== BROADCAST =====
         window.publishBroadcast = async () => {
             const message = document.getElementById('bcMessage').value.trim();
             const type = document.getElementById('bcType').value;
             const active = document.getElementById('bcActive').checked;
+            const expiresRaw = document.getElementById('bcExpires').value;
+            const expiresAt = expiresRaw ? new Date(expiresRaw).getTime() : null;
 
-            if (!message) {
-                alert('অনুগ্রহ করে নোটিশের লেখা লিখুন!');
-                return;
-            }
-
+            if (!message) { alert('নোটিশের লেখা লিখুন!'); return; }
             try {
-                await set(broadcastRef, {
-                    message,
-                    type,
-                    active,
-                    updatedAt: Date.now()
-                });
-                document.getElementById('bcStatus').textContent = `✅ সর্বশেষ আপডেট: ${new Date().toLocaleTimeString('bn-BD')} (${active ? 'চালু' : 'বন্ধ'})`;
+                const payload = {
+                    message, type, active,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser?.email || 'admin',
+                    expiresAt: expiresAt || null
+                };
+                await set(broadcastRef, payload);
+                await set(ref(db, 'adminLogs/' + Date.now()), {
+                    action: 'broadcast',
+                    by: currentUser?.email || 'admin',
+                    message: message.substring(0, 100),
+                    at: Date.now()
+                }).catch(() => {});
+                document.getElementById('bcStatus').textContent = `✅ আপডেট: ${new Date().toLocaleTimeString('bn-BD')} (${active ? 'চালু' : 'বন্ধ'})`;
+                hideBanner();
             } catch (e) {
-                alert('ব্রডকাস্ট পাঠাতে সমস্যা: ' + e.message);
+                alert('সমস্যা: ' + e.message + '\n(সম্ভবত Rules-এ নোটিশ লেখার অনুমতি নেই)');
             }
         };
 
         window.clearBroadcast = async () => {
-            if (!confirm('মেইন সাইট থেকে নোটিশ ব্যানার বন্ধ করবেন?')) return;
+            if (!confirm('নোটিশ ব্যানার বন্ধ করবেন?')) return;
             try {
-                await set(broadcastRef, {
-                    message: '',
-                    type: 'info',
-                    active: false,
-                    updatedAt: Date.now()
-                });
+                await set(broadcastRef, { message: '', type: 'info', active: false, updatedAt: Date.now(), expiresAt: null });
                 document.getElementById('bcMessage').value = '';
                 document.getElementById('bcActive').checked = false;
-                document.getElementById('bcStatus').textContent = '🛑 ব্যানার বন্ধ করা হয়েছে';
-            } catch (e) {
-                alert('সমস্যা: ' + e.message);
-            }
+                document.getElementById('bcExpires').value = '';
+                document.getElementById('bcStatus').textContent = '🛑 বন্ধ করা হয়েছে';
+            } catch (e) { alert('সমস্যা: ' + e.message); }
         };
-
-        onValue(broadcastRef, (snap) => {
-            const b = snap.val();
-            if (!b) {
-                document.getElementById('bcStatus').textContent = 'বর্তমান অবস্থা: কোনো ব্রডকাস্ট নেই';
-                return;
-            }
-            document.getElementById('bcMessage').value = b.message || '';
-            document.getElementById('bcType').value = b.type || 'info';
-            document.getElementById('bcActive').checked = !!b.active;
-            document.getElementById('bcStatus').textContent = `বর্তমান অবস্থা: ${b.active ? '🟢 চালু' : '🔴 বন্ধ'} • শেষ আপডেট: ${formatTime(b.updatedAt)}`;
-        });
 
         // ===== API MONITOR =====
         window.checkApiStatus = async () => {
@@ -343,26 +482,22 @@
             const latencyEl = document.getElementById('apiLatency');
             const tempEl = document.getElementById('apiTemp');
             const lastEl = document.getElementById('apiLastCheck');
-
             statusEl.innerHTML = '<span class="api-dot"></span> চেক হচ্ছে...';
             statusEl.className = 'api-status';
-
             const t0 = performance.now();
             try {
                 const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m&timezone=Asia/Dhaka`;
                 const res = await fetch(url, { cache: 'no-store' });
                 const ms = Math.round(performance.now() - t0);
-
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-
                 statusEl.innerHTML = '<span class="api-dot"></span> অনলাইন (OK)';
                 statusEl.className = 'api-status ok';
                 latencyEl.textContent = `${ms} ms`;
                 tempEl.textContent = `${Math.round(data.current.temperature_2m)}°C`;
             } catch (err) {
                 const ms = Math.round(performance.now() - t0);
-                statusEl.innerHTML = '<span class="api-dot"></span> অফলাইন / এরর';
+                statusEl.innerHTML = '<span class="api-dot"></span> অফলাইন';
                 statusEl.className = 'api-status fail';
                 latencyEl.textContent = `${ms} ms`;
                 tempEl.textContent = '--';
@@ -370,172 +505,206 @@
             lastEl.textContent = new Date().toLocaleTimeString('bn-BD');
         };
 
-        // ===== CHARTS INIT =====
+        // ===== CHARTS =====
         function initCharts() {
-            const commonOpts = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+            const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } } };
+            deviceChart = new Chart(document.getElementById('deviceChart'), { type: 'doughnut', data: { labels: ['মোবাইল', 'ডেস্কটপ'], datasets: [{ data: [0, 0], backgroundColor: ['#a78bfa', '#38bdf8'] }] }, options: opts });
+            browserChart = new Chart(document.getElementById('browserChart'), { type: 'doughnut', data: { labels: ['Chrome', 'Edge', 'Firefox', 'Safari', 'অন্যান্য'], datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#64748b'] }] }, options: opts });
+            sourceChart = new Chart(document.getElementById('sourceChart'), { type: 'doughnut', data: { labels: ['সরাসরি', 'Facebook', 'Google', 'অন্যান্য'], datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#38bdf8', '#6366f1', '#f59e0b', '#94a3b8'] }] }, options: opts });
+            countryChart = new Chart(document.getElementById('countryChart'), { type: 'doughnut', data: { labels: ['বাংলাদেশ', 'ভারত', 'অন্যান্য'], datasets: [{ data: [0, 0, 0], backgroundColor: ['#10b981', '#f97316', '#64748b'] }] }, options: opts });
+            hourlyChart = new Chart(document.getElementById('hourlyChart'), { type: 'bar', data: { labels: Array.from({ length: 24 }, (_, i) => `${i}:00`), datasets: [{ label: 'পেজভিউ', data: Array(24).fill(0), backgroundColor: '#38bdf8', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: '#33415555' } }, x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } } } } });
+        }
+
+        // ===== START LISTENERS =====
+        function startAdmin() {
+            if (!deviceChart) initCharts();
+            checkApiStatus();
+            setInterval(checkApiStatus, 60000);
+
+            // Broadcast listener
+            onValue(broadcastRef, (snap) => {
+                const b = snap.val();
+                if (!b) { document.getElementById('bcStatus').textContent = 'কোনো ব্রডকাস্ট নেই'; return; }
+                document.getElementById('bcMessage').value = b.message || '';
+                document.getElementById('bcType').value = b.type || 'info';
+                document.getElementById('bcActive').checked = !!b.active;
+                if (b.expiresAt) {
+                    const dt = new Date(b.expiresAt);
+                    const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                    document.getElementById('bcExpires').value = local;
                 }
-            };
-
-            deviceChart = new Chart(document.getElementById('deviceChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['মোবাইল', 'ডেস্কটপ'],
-                    datasets: [{ data: [0, 0], backgroundColor: ['#a78bfa', '#38bdf8'], borderWidth: 1 }]
-                },
-                options: commonOpts
+                const expTxt = b.expiresAt ? ` • মেয়াদ: ${new Date(b.expiresAt).toLocaleString('bn-BD')}` : '';
+                document.getElementById('bcStatus').textContent = `অবস্থা: ${b.active ? '🟢 চালু' : '🔴 বন্ধ'}${expTxt}`;
+            }, (err) => {
+                console.warn('Broadcast listen error:', err);
             });
 
-            browserChart = new Chart(document.getElementById('browserChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['Chrome', 'Edge', 'Firefox', 'Safari', 'অন্যান্য'],
-                    datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#64748b'] }]
-                },
-                options: commonOpts
+            // Metrics listener
+            onValue(metricsRef, (snap) => {
+                const m = snap.val() || {};
+                document.getElementById('totalViews').textContent = m.totalViews || 0;
+                const hourlyArr = Array(24).fill(0);
+                if (m.hourly) Object.entries(m.hourly).forEach(([h, c]) => { const idx = parseInt(h, 10); if (!isNaN(idx) && idx >= 0 && idx < 24) hourlyArr[idx] = c; });
+                if (hourlyChart) { hourlyChart.data.datasets[0].data = hourlyArr; hourlyChart.update(); }
+            }, (err) => {
+                console.warn('Metrics permission error:', err);
+                showBanner('⚠️ <b>ডেটাবেস পড়ার অনুমতি নেই (PERMISSION_DENIED)</b><br>আপনি লগইন ছাড়া টেস্ট মোডে আছেন, কিন্তু Firebase Rules-এ <code>auth != null</code> দেওয়া আছে।<br>সমাধান: <b>লগআউট</b> করে আপনার Firebase ইমেইল-পাসওয়ার্ড দিয়ে লগইন করুন, অথবা Rules-এ <code>".read": true</code> দিন।', 'error');
             });
 
-            sourceChart = new Chart(document.getElementById('sourceChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['সরাসরি', 'Facebook', 'Google', 'অন্যান্য'],
-                    datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#38bdf8', '#6366f1', '#f59e0b', '#94a3b8'] }]
-                },
-                options: commonOpts
-            });
+            // Visitors listener
+            onValue(visitorsRef, (snapshot) => {
+                hideBanner();
+                const data = snapshot.val() || {};
+                const now = Date.now();
+                const todayStart = new Date().setHours(0, 0, 0, 0);
 
-            tzChart = new Chart(document.getElementById('tzChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['বাংলাদেশ (Asia/Dhaka)', 'বিদেশ / অন্যান্য'],
-                    datasets: [{ data: [0, 0], backgroundColor: ['#10b981', '#f97316'] }]
-                },
-                options: commonOpts
-            });
+                allVisitors = Object.entries(data).map(([id, v]) => ({
+                    id, ...v,
+                    isActive: (now - (v.lastSeen || 0)) < ACTIVE_TIMEOUT,
+                    sessionDuration: (v.lastSeen && v.firstVisit) ? (v.lastSeen - v.firstVisit) : 0,
+                    isBounced: (v.visitCount || 1) <= 1 && (v.lastSeen && v.firstVisit) && (v.lastSeen - v.firstVisit) < 15000
+                }));
 
-            hourlyChart = new Chart(document.getElementById('hourlyChart'), {
-                type: 'bar',
-                data: {
-                    labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
-                    datasets: [{
-                        label: 'পেজভিউ',
-                        data: Array(24).fill(0),
-                        backgroundColor: '#38bdf8',
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: '#33415555' } },
-                        x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } }
+                const recentVisitors = allVisitors.filter(v => (now - (v.lastSeen || 0)) < SEVEN_DAYS);
+
+                const currentIds = recentVisitors.map(v => v.id);
+                if (!firstLoad) {
+                    const newOnes = currentIds.filter(id => !knownIds.has(id));
+                    if (newOnes.length > 0) {
+                        playBeep();
+                        newOnes.forEach(id => highlightIds.add(id));
+                        setTimeout(() => { newOnes.forEach(id => highlightIds.delete(id)); renderTable(); }, 8000);
                     }
                 }
+                knownIds = new Set(currentIds);
+                firstLoad = false;
+
+                document.getElementById('activeCount').textContent = recentVisitors.filter(v => v.isActive).length;
+                document.getElementById('uniqueCount').textContent = recentVisitors.length;
+                document.getElementById('todayCount').textContent = recentVisitors.filter(v => (v.firstVisit || 0) >= todayStart).length;
+                document.getElementById('mobileCount').textContent = recentVisitors.filter(v => v.device === 'Mobile').length;
+
+                const sessions = recentVisitors.filter(v => v.sessionDuration > 0);
+                const avgMs = sessions.length ? sessions.reduce((s, v) => s + v.sessionDuration, 0) / sessions.length : 0;
+                const avgSec = Math.round(avgMs / 1000);
+                document.getElementById('avgSession').textContent = avgSec > 60 ? `${Math.floor(avgSec/60)}m ${avgSec%60}s` : `${avgSec}s`;
+                const bounced = recentVisitors.filter(v => v.isBounced).length;
+                const bouncePct = recentVisitors.length ? Math.round((bounced / recentVisitors.length) * 100) : 0;
+                document.getElementById('bounceRate').textContent = `${bouncePct}%`;
+
+                let mobile = 0, desktop = 0;
+                let browsers = { Chrome: 0, Edge: 0, Firefox: 0, Safari: 0, 'অন্যান্য': 0 };
+                let sources = { 'সরাসরি': 0, Facebook: 0, Google: 0, 'অন্যান্য': 0 };
+                let countries = { bd: 0, india: 0, other: 0 };
+
+                recentVisitors.forEach(v => {
+                    if (v.device === 'Mobile') mobile++; else desktop++;
+                    const br = getBrowser(v.userAgent);
+                    if (browsers[br] !== undefined) browsers[br]++; else browsers['অন্যান্য']++;
+                    const src = getSource(v.referrer);
+                    if (src === 'সরাসরি (Direct)') sources['সরাসরি']++;
+                    else if (src.includes('Facebook')) sources['Facebook']++;
+                    else if (src.includes('Google')) sources['Google']++;
+                    else sources['অন্যান্য']++;
+                    const c = (v.country || '').toLowerCase();
+                    if (c === 'bangladesh' || isBangladesh(v.timezone)) countries.bd++;
+                    else if (c === 'india') countries.india++;
+                    else countries.other++;
+                });
+
+                if (deviceChart) { deviceChart.data.datasets[0].data = [mobile, desktop]; deviceChart.update(); }
+                if (browserChart) { browserChart.data.datasets[0].data = [browsers.Chrome, browsers.Edge, browsers.Firefox, browsers.Safari, browsers['অন্যান্য']]; browserChart.update(); }
+                if (sourceChart) { sourceChart.data.datasets[0].data = [sources['সরাসরি'], sources.Facebook, sources.Google, sources['অন্যান্য']]; sourceChart.update(); }
+                if (countryChart) { countryChart.data.datasets[0].data = [countries.bd, countries.india, countries.other]; countryChart.update(); }
+
+                window._recentVisitors = recentVisitors;
+                renderTable();
+                document.getElementById('lastUpdate').textContent = formatTime(Date.now());
+            }, (err) => {
+                console.warn('Visitors permission error:', err);
+                document.getElementById('visitorTable').innerHTML = '<tr><td colspan="11" style="text-align:center;color:#f87171;">ডেটা পড়া যাচ্ছে না — PERMISSION_DENIED। উপরের নির্দেশনা দেখুন।</td></tr>';
+                showBanner('❌ <b>ভিজিটর ডেটা লোড হয়নি (PERMISSION_DENIED)</b><br>আপনি লগইন ছাড়া আছেন অথবা Firebase Rules-এ <code>auth != null</code> আছে।<br><b>লগইন করুন</b> অথবা Rules-এ <code>".read": true, ".write": true</code> দিন।', 'error');
             });
         }
 
-        // ===== REALTIME METRICS =====
-        onValue(metricsRef, (snap) => {
-            const m = snap.val() || {};
-            const totalViews = m.totalViews || 0;
-            document.getElementById('totalViews').textContent = totalViews;
+        // ===== TABLE =====
+        window.renderTable = function() {
+            const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const filter = document.getElementById('filterSelect')?.value || 'all';
+            let list = (window._recentVisitors || []).slice();
 
-            const hourlyArr = Array(24).fill(0);
-            if (m.hourly) {
-                Object.entries(m.hourly).forEach(([h, count]) => {
-                    const idx = parseInt(h, 10);
-                    if (!isNaN(idx) && idx >= 0 && idx < 24) hourlyArr[idx] = count;
+            if (filter === 'online') list = list.filter(v => v.isActive);
+            else if (filter === 'mobile') list = list.filter(v => v.device === 'Mobile');
+            else if (filter === 'bd') list = list.filter(v => isBangladesh(v.timezone));
+            else if (filter === 'foreign') list = list.filter(v => !isBangladesh(v.timezone));
+
+            if (search) {
+                list = list.filter(v => {
+                    const t = `${v.device} ${getBrowser(v.userAgent)} ${v.timezone} ${v.screen} ${v.language} ${getSource(v.referrer)} ${v.country || ''} ${v.city || ''}`.toLowerCase();
+                    return t.includes(search);
                 });
             }
-            if (hourlyChart) {
-                hourlyChart.data.datasets[0].data = hourlyArr;
-                hourlyChart.update();
-            }
-        });
 
-        // ===== REALTIME VISITORS & CHARTS =====
-        onValue(visitorsRef, (snapshot) => {
-            const data = snapshot.val() || {};
-            const now = Date.now();
-            const todayStart = new Date().setHours(0, 0, 0, 0);
-
-            const visitors = Object.entries(data).map(([id, v]) => ({
-                id, ...v,
-                isActive: (now - (v.lastSeen || 0)) < ACTIVE_TIMEOUT
-            }));
-
-            const activeCount = visitors.filter(v => v.isActive).length;
-            const uniqueCount = visitors.length;
-            const todayCount = visitors.filter(v => (v.firstVisit || 0) >= todayStart).length;
-            const mobileCount = visitors.filter(v => v.device === 'Mobile').length;
-
-            document.getElementById('activeCount').textContent = activeCount;
-            document.getElementById('uniqueCount').textContent = uniqueCount;
-            document.getElementById('todayCount').textContent = todayCount;
-            document.getElementById('mobileCount').textContent = mobileCount;
-
-            let mobile = 0, desktop = 0;
-            let browsers = { Chrome: 0, Edge: 0, Firefox: 0, Safari: 0, 'অন্যান্য': 0 };
-            let sources = { 'সরাসরি': 0, Facebook: 0, Google: 0, 'অন্যান্য': 0 };
-            let bd = 0, foreign = 0;
-
-            visitors.forEach(v => {
-                if (v.device === 'Mobile') mobile++; else desktop++;
-
-                const br = getBrowser(v.userAgent);
-                if (browsers[br] !== undefined) browsers[br]++; else browsers['অন্যান্য']++;
-
-                const src = getSource(v.referrer);
-                if (src === 'সরাসরি (Direct)') sources['সরাসরি']++;
-                else if (src.includes('Facebook')) sources['Facebook']++;
-                else if (src.includes('Google')) sources['Google']++;
-                else sources['অন্যান্য']++;
-
-                if (isBangladesh(v.timezone)) bd++; else foreign++;
-            });
-
-            if (deviceChart) { deviceChart.data.datasets[0].data = [mobile, desktop]; deviceChart.update(); }
-            if (browserChart) { browserChart.data.datasets[0].data = [browsers.Chrome, browsers.Edge, browsers.Firefox, browsers.Safari, browsers['অন্যান্য']]; browserChart.update(); }
-            if (sourceChart) { sourceChart.data.datasets[0].data = [sources['সরাসরি'], sources.Facebook, sources.Google, sources['অন্যান্য']]; sourceChart.update(); }
-            if (tzChart) { tzChart.data.datasets[0].data = [bd, foreign]; tzChart.update(); }
-
-            const sorted = visitors.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0)).slice(0, 50);
+            list.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
             const tbody = document.getElementById('visitorTable');
+            if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#64748b;">কোনো ভিজিটর পাওয়া যায়নি</td></tr>'; return; }
 
-            if (sorted.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;">এখনো কোনো ভিজিটর নেই</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = sorted.map(v => {
+            tbody.innerHTML = list.slice(0, 100).map(v => {
                 const bdFlag = isBangladesh(v.timezone);
+                const isNew = highlightIds.has(v.id);
+                const loc = v.country ? `${v.country}${v.city ? ' / ' + v.city : ''}` : (bdFlag ? '🇧🇩 বাংলাদেশ' : '🌍 --');
                 return `
-                <tr>
+                <tr class="${isNew ? 'new-visitor' : ''}">
                     <td><span class="badge ${v.isActive ? 'online' : 'offline'}">${v.isActive ? '● অনলাইন' : '○ অফলাইন'}</span></td>
                     <td>${v.device === 'Mobile' ? '📱 মোবাইল' : '💻 ডেস্কটপ'}</td>
                     <td>${getBrowser(v.userAgent)}</td>
-                    <td><span class="badge ${bdFlag ? 'bd' : 'foreign'}">${bdFlag ? '🇧🇩 ' : '🌍 '}${v.timezone || '--'}</span></td>
+                    <td>${loc}</td>
                     <td>${v.screen || '--'}</td>
                     <td>${v.language || '--'}</td>
                     <td>${getSource(v.referrer)}</td>
                     <td>${v.visitCount || 1} বার</td>
                     <td>${formatTime(v.firstVisit)}</td>
                     <td>${timeAgo(v.lastSeen)}</td>
-                </tr>
-                `;
+                    <td><button class="del-btn" title="মুছুন" onclick="deleteVisitor('${v.id}')">✕</button></td>
+                </tr>`;
             }).join('');
+        };
 
-            document.getElementById('lastUpdate').textContent = formatTime(Date.now());
-        });
+        window.deleteVisitor = async function(id) {
+            if (!confirm('এই ভিজিটরকে মুছে ফেলবেন?')) return;
+            try { await remove(ref(db, 'visitors/' + id)); } catch (e) { alert(e.message); }
+        };
 
-        initCharts();
-        checkApiStatus();
-        setInterval(checkApiStatus, 60000);
+        window.clearAllVisitors = async function() {
+            if (!confirm('⚠️ সব ভিজিটর ডেটা মুছে ফেলবেন?')) return;
+            try { await remove(visitorsRef); alert('✅ সব মুছে ফেলা হয়েছে'); } catch (e) { alert(e.message); }
+        };
+
+        // ===== CSV =====
+        window.exportCSV = function() {
+            const list = window._recentVisitors || [];
+            if (list.length === 0) { alert('ডেটা নেই'); return; }
+            const rows = [['Status','Device','Browser','Country','City','Timezone','Screen','Language','Source','Visits','First Visit','Last Seen']];
+            list.forEach(v => {
+                rows.push([
+                    v.isActive ? 'Online' : 'Offline',
+                    v.device || '', getBrowser(v.userAgent),
+                    v.country || '', v.city || '', v.timezone || '',
+                    v.screen || '', v.language || '',
+                    getSource(v.referrer), v.visitCount || 1,
+                    v.firstVisit ? new Date(v.firstVisit).toLocaleString('en-GB') : '',
+                    v.lastSeen ? new Date(v.lastSeen).toLocaleString('en-GB') : ''
+                ]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `visitors_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a); a.click(); a.remove();
+            URL.revokeObjectURL(url);
+        };
     </script>
 </body>
 </html>
