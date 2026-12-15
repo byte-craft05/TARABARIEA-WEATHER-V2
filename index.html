@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>তারাবাড়িয়া আবহাওয়া স্টেশন | পাবনা</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -23,7 +26,36 @@
         body { background: var(--bg); color: var(--text); padding: 20px; }
         .container { max-width: 1100px; margin: 0 auto; }
 
-        /* ==== NAME BANNER ==== */
+        /* ব্রডকাস্ট ব্যানার */
+        .broadcast-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            animation: slideDown 0.4s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .broadcast-banner .bc-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.1);
+        }
+
+        /* NAME BANNER */
         .name-banner {
             background: linear-gradient(90deg, #1e3a5f 0%, #0d6efd 50%, #1e3a5f 100%);
             background-size: 200% 100%;
@@ -47,6 +79,18 @@
         .header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 3px; }
         .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .location { background: var(--primary); color: white; padding: 8px 16px; border-radius: 30px; font-size: 0.9rem; font-weight: 500; }
+        .live-viewers {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #e7f1ff; color: var(--primary-dark);
+            padding: 8px 14px; border-radius: 30px;
+            font-size: 0.85rem; font-weight: 600;
+            border: 1px solid #b6d4fe;
+        }
+        .live-viewers .pulse-dot {
+            width: 8px; height: 8px; background: var(--success);
+            border-radius: 50%; animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
         .refresh-btn { background: #fff; border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; font-weight: 500; }
         .refresh-btn:hover { background: #e9ecef; }
 
@@ -123,7 +167,28 @@
     </style>
 </head>
 <body>
+
+    <!-- পুরনো Service Worker ও ক্যাশ মুছে ফেলার স্ক্রিপ্ট -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+                regs.forEach(function(reg) { reg.unregister(); });
+            });
+        }
+        if ('caches' in window) {
+            caches.keys().then(function(keys) {
+                keys.forEach(function(k) { caches.delete(k); });
+            });
+        }
+    </script>
+
     <div class="container">
+        <!-- অ্যাডমিন ব্রডকাস্ট ব্যানার -->
+        <div id="broadcastBanner" class="broadcast-banner">
+            <span id="broadcastText">📢 নোটিশ</span>
+            <span class="bc-tag">অ্যাডমিন নোটিশ</span>
+        </div>
+
         <div class="name-banner">
             <div class="name-text">SIHAB TANZID</div>
             <div class="name-sub">WEATHER STATION • তারাবাড়িয়া • পাবনা</div>
@@ -135,6 +200,10 @@
                 <p>চরতারাপুর ইউনিয়ন, পাবনা সদর, পাবনা</p>
             </div>
             <div class="header-actions">
+                <span class="live-viewers" title="এই মুহূর্তে সাইটে কতজন আছেন">
+                    <span class="pulse-dot"></span>
+                    <span id="liveViewerCount">--</span> জন দেখছেন
+                </span>
                 <span class="location" id="last-updated">লোড হচ্ছে...</span>
                 <button class="refresh-btn" onclick="fetchWeather()">🔄 রিফ্রেশ</button>
             </div>
@@ -209,12 +278,12 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- FIREBASE VISITOR TRACKING SCRIPT -->
-    <!-- ========================================== -->
+    <!-- FIREBASE VISITOR TRACKING + BROADCAST + LIVE VIEWERS -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import {
+            getDatabase, ref, set, update, onValue, increment
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyATDK0VQx7DvES8Y0LsLNYYtJn2n7602Ac",
@@ -230,13 +299,26 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // ইউনিক আইডি তৈরি
-        const sessionId = 'v_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
-        const visitorRef = ref(db, 'visitors/' + sessionId);
+        // ১. স্থায়ী ভিজিটর আইডি
+        let vid = localStorage.getItem('sihab_visitor_id');
+        if (!vid) {
+            vid = 'v_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
+            localStorage.setItem('sihab_visitor_id', vid);
+        }
 
-        // ভিজিটর ডেটা
-        const visitorData = {
-            firstVisit: Date.now(),
+        let firstVisit = localStorage.getItem('sihab_first_visit');
+        if (!firstVisit) {
+            firstVisit = Date.now();
+            localStorage.setItem('sihab_first_visit', String(firstVisit));
+        } else {
+            firstVisit = Number(firstVisit);
+        }
+
+        const visitorRef = ref(db, 'visitors/' + vid);
+
+        // ২. ভিজিটর ডেটা আপডেট
+        update(visitorRef, {
+            firstVisit: firstVisit,
             lastSeen: Date.now(),
             page: window.location.pathname || '/',
             userAgent: navigator.userAgent,
@@ -244,24 +326,59 @@
             screen: `${screen.width}x${screen.height}`,
             device: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
             referrer: document.referrer || 'Direct',
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown',
+            visitCount: increment(1)
+        });
+
+        // ৩. মোট পেজভিউ ও ঘণ্টাভিত্তিক কাউন্ট
+        const bdHour = new Date(Date.now() + 6 * 3600 * 1000).getUTCHours();
+        set(ref(db, 'metrics/totalViews'), increment(1));
+        set(ref(db, 'metrics/hourly/' + bdHour), increment(1));
+
+        // প্রতি ৩০ সেকেন্ডে lastSeen আপডেট
+        setInterval(() => {
+            update(visitorRef, { lastSeen: Date.now() });
+        }, 30000);
+
+        // ৪. লাইভ দর্শক সংখ্যা
+        const ACTIVE_TIMEOUT = 2 * 60 * 1000;
+        onValue(ref(db, 'visitors'), (snap) => {
+            const data = snap.val() || {};
+            const now = Date.now();
+            let active = 0;
+            Object.values(data).forEach(v => {
+                if ((now - (v.lastSeen || 0)) < ACTIVE_TIMEOUT) active++;
+            });
+            const el = document.getElementById('liveViewerCount');
+            if (el) el.textContent = active;
+        });
+
+        // ৫. ব্রডকাস্ট ব্যানার
+        const banner = document.getElementById('broadcastBanner');
+        const bannerText = document.getElementById('broadcastText');
+        const styles = {
+            info:    { bg: '#e7f1ff', color: '#084298', border: '#b6d4fe', icon: '🔵' },
+            warning: { bg: '#fff3cd', color: '#664d03', border: '#ffecb5', icon: '⚠️' },
+            danger:  { bg: '#f8d7da', color: '#842029', border: '#f5c2c7', icon: '🚨' }
         };
 
-        // ডেটাবেসে সেভ
-        set(visitorRef, visitorData);
-        
-        // ট্যাব বন্ধ করলে ডেটা ডিলিট হয়ে যাবে
-        onDisconnect(visitorRef).remove();
-
-        // প্রতি ৩০ সেকেন্ডে আপডেট
-        setInterval(() => {
-            set(visitorRef, { ...visitorData, lastSeen: Date.now() });
-        }, 30000);
+        onValue(ref(db, 'broadcast'), (snap) => {
+            const b = snap.val();
+            if (!b || !b.active || !b.message) {
+                if (banner) banner.style.display = 'none';
+                return;
+            }
+            const st = styles[b.type] || styles.info;
+            banner.style.display = 'flex';
+            banner.style.background = st.bg;
+            banner.style.color = st.color;
+            banner.style.border = `1px solid ${st.border}`;
+            banner.style.borderLeft = `5px solid ${st.color}`;
+            bannerText.textContent = `${st.icon} ${b.message}`;
+        });
     </script>
 
-    <!-- ========================================== -->
     <!-- WEATHER APP SCRIPT -->
-    <!-- ========================================== -->
     <script>
         const LAT = 23.95109;
         const LON = 89.39582;
