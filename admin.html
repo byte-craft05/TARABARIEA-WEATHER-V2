@@ -4,50 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>অ্যাডমিন প্যানেল | ভিজিটর ট্র্যাকিং</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans Bengali', sans-serif; }
         body { background: #0f172a; color: #e2e8f0; padding: 24px; min-height: 100vh; }
-        .container { max-width: 1200px; margin: 0 auto; }
+        .container { max-width: 1250px; margin: 0 auto; }
         h1 { font-size: 1.6rem; margin-bottom: 8px; color: #38bdf8; }
         .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 24px; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
-        .stat { background: #1e293b; border-radius: 14px; padding: 20px; border: 1px solid #334155; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .stat .label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-        .stat .value { font-size: 2.2rem; font-weight: 700; }
+
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        .stat { background: #1e293b; border-radius: 14px; padding: 18px; border: 1px solid #334155; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .stat .label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .stat .value { font-size: 2rem; font-weight: 700; }
         .stat.active .value { color: #10b981; }
-        .stat.total .value { color: #3b82f6; }
-        .stat.today .value { color: #f59e0b; }
+        .stat.unique .value { color: #3b82f6; }
+        .stat.views .value { color: #f59e0b; }
+        .stat.today .value { color: #ec4899; }
         .stat.mobile .value { color: #a78bfa; }
+
+        /* Cards & Grids */
+        .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
         .card { background: #1e293b; border-radius: 14px; padding: 20px; border: 1px solid #334155; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .card h2 { font-size: 1.1rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #334155; color: #cbd5e1; }
+        .card h2 { font-size: 1.05rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #334155; color: #cbd5e1; }
+
+        /* Broadcast Form */
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 6px; }
+        .form-control { width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
+        .form-control:focus { outline: none; border-color: #38bdf8; }
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .btn { padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .btn-primary { background: #3b82f6; color: #fff; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-secondary { background: #334155; color: #e2e8f0; }
+        .btn-secondary:hover { background: #475569; }
+
+        /* API Status */
+        .api-box { display: flex; flex-direction: column; gap: 10px; }
+        .api-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; font-size: 0.88rem; }
+        .api-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.82rem; }
+        .api-status.ok { color: #10b981; }
+        .api-status.fail { color: #ef4444; }
+        .api-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        /* Charts */
+        .chart-box { position: relative; height: 190px; width: 100%; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #334155; }
-        th { color: #94a3b8; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+        th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #334155; white-space: nowrap; }
+        th { color: #94a3b8; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
         tr:hover { background: #263449; }
         .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
         .badge.online { background: #10b98122; color: #10b981; border: 1px solid #10b98155; }
         .badge.offline { background: #64748b22; color: #94a3b8; border: 1px solid #64748b55; }
+        .badge.bd { background: #10b98122; color: #10b981; }
+        .badge.foreign { background: #f59e0b22; color: #f59e0b; }
+
         .refresh-info { font-size: 0.8rem; color: #64748b; margin-top: 16px; text-align: center; }
         .live-dot { display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; margin-right: 6px; }
         @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🔐 অ্যাডমিন প্যানেল</h1>
-        <p class="subtitle">তারাবাড়িয়া আবহাওয়া স্টেশন • লাইভ ভিজিটর ট্র্যাকিং</p>
+        <p class="subtitle">তারাবাড়িয়া আবহাওয়া স্টেশন • লাইভ ভিজিটর ট্র্যাকিং ও কন্ট্রোল</p>
 
+        <!-- TOP STATS -->
         <div class="stats">
             <div class="stat active">
                 <div class="label">🟢 এই মুহূর্তে অনলাইনে</div>
                 <div class="value" id="activeCount">--</div>
             </div>
-            <div class="stat total">
-                <div class="label">👥 মোট ভিজিট</div>
-                <div class="value" id="totalCount">--</div>
+            <div class="stat unique">
+                <div class="label">👥 ইউনিক ভিজিটর</div>
+                <div class="value" id="uniqueCount">--</div>
+            </div>
+            <div class="stat views">
+                <div class="label">👁️ মোট পেজভিউ</div>
+                <div class="value" id="totalViews">--</div>
             </div>
             <div class="stat today">
-                <div class="label">📅 আজকের ভিজিট</div>
+                <div class="label">📅 আজকের নতুন ভিজিটর</div>
                 <div class="value" id="todayCount">--</div>
             </div>
             <div class="stat mobile">
@@ -56,24 +104,107 @@
             </div>
         </div>
 
+        <!-- BROADCAST & API STATUS -->
+        <div class="grid-2">
+            <!-- Broadcast -->
+            <div class="card">
+                <h2>📢 জরুরি নোটিশ ব্রডকাস্ট (মেইন সাইটে দেখাবে)</h2>
+                <div class="form-group">
+                    <label>নোটিশের ধরন (রঙ)</label>
+                    <select id="bcType" class="form-control">
+                        <option value="info">🔵 তথ্য (নীল)</option>
+                        <option value="warning">🟡 সতর্কতা (হলুদ)</option>
+                        <option value="danger">🔴 জরুরি বিপদ (লাল)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>নোটিশের লেখা (বাংলা)</label>
+                    <textarea id="bcMessage" class="form-control" rows="3" placeholder="যেমন: আজ বিকাল ৪টায় ভারী বৃষ্টির সম্ভাবনা, সতর্ক থাকুন।"></textarea>
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" id="bcActive" checked style="width:18px;height:18px;">
+                    <label for="bcActive" style="margin:0; color:#e2e8f0;">ব্রডকাস্ট চালু রাখুন (মেইন সাইটে ব্যানার দেখাবে)</label>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="publishBroadcast()">📤 ব্রডকাস্ট পাঠান / আপডেট</button>
+                    <button class="btn btn-danger" onclick="clearBroadcast()">🗑️ ব্যানার বন্ধ করুন</button>
+                </div>
+                <p id="bcStatus" style="font-size:0.78rem; color:#94a3b8; margin-top:10px;">বর্তমান অবস্থা: --</p>
+            </div>
+
+            <!-- API Monitor -->
+            <div class="card">
+                <h2>🛰️ Open-Meteo API স্ট্যাটাস মনিটর</h2>
+                <div class="api-box">
+                    <div class="api-item">
+                        <span>আবহাওয়া API (Open-Meteo)</span>
+                        <span class="api-status" id="apiWeatherStatus"><span class="api-dot"></span> চেক হচ্ছে...</span>
+                    </div>
+                    <div class="api-item">
+                        <span>রেসপন্স টাইম (Latency)</span>
+                        <strong id="apiLatency">-- ms</strong>
+                    </div>
+                    <div class="api-item">
+                        <span>বর্তমান তাপমাত্রা (পাবনা)</span>
+                        <strong id="apiTemp">--°C</strong>
+                    </div>
+                    <div class="api-item">
+                        <span>সর্বশেষ চেক</span>
+                        <strong id="apiLastCheck">--</strong>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" onclick="checkApiStatus()">🔄 এখনই চেক করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS GRID -->
+        <div class="grid-charts">
+            <div class="card">
+                <h2>📱 ডিভাইস (মোবাইল vs ডেস্কটপ)</h2>
+                <div class="chart-box"><canvas id="deviceChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h2>🌐 ব্রাউজার</h2>
+                <div class="chart-box"><canvas id="browserChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h2>🔗 ট্রাফিক সোর্স</h2>
+                <div class="chart-box"><canvas id="sourceChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h2>🌍 দেশি vs বিদেশি (টাইমজোন)</h2>
+                <div class="chart-box"><canvas id="tzChart"></canvas></div>
+            </div>
+        </div>
+
         <div class="card">
-            <h2>👥 ভিজিটর তালিকা (শেষ ৫০ জন)</h2>
-            <div style="overflow-x: auto;">
+            <h2>🕒 দিনের কোন সময়ে বেশি ভিজিট হচ্ছে (ঘণ্টাভিত্তিক পেজভিউ - বাংলাদেশ সময়)</h2>
+            <div class="chart-box" style="height: 220px;"><canvas id="hourlyChart"></canvas></div>
+        </div>
+
+        <!-- VISITOR TABLE -->
+        <div class="card">
+            <h2>👥 সাম্প্রতিক ভিজিটর তালিকা (সর্বশেষ সক্রিয় ৫০ জন)</h2>
+            <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
                             <th>স্ট্যাটাস</th>
                             <th>ডিভাইস</th>
                             <th>ব্রাউজার</th>
+                            <th>টাইমজোন / অঞ্চল</th>
                             <th>স্ক্রিন</th>
                             <th>ভাষা</th>
                             <th>কোথা থেকে এসেছে</th>
+                            <th>ভিজিট সংখ্যা</th>
                             <th>প্রথম ভিজিট</th>
                             <th>শেষ দেখা</th>
                         </tr>
                     </thead>
                     <tbody id="visitorTable">
-                        <tr><td colspan="8" style="text-align:center;color:#64748b;">লোড হচ্ছে...</td></tr>
+                        <tr><td colspan="10" style="text-align:center;color:#64748b;">লোড হচ্ছে...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -86,11 +217,11 @@
     </div>
 
     <script type="module">
-        // Firebase SDK ইমপোর্ট
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import {
+            getDatabase, ref, onValue, set
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // আপনার Firebase কনফিগারেশন
         const firebaseConfig = {
             apiKey: "AIzaSyATDK0VQx7DvES8Y0LsLNYYtJn2n7602Ac",
             authDomain: "shihab-7fe0d.firebaseapp.com",
@@ -104,9 +235,15 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
+
         const visitorsRef = ref(db, 'visitors');
+        const metricsRef = ref(db, 'metrics');
+        const broadcastRef = ref(db, 'broadcast');
 
         const ACTIVE_TIMEOUT = 2 * 60 * 1000; // ২ মিনিট
+        const LAT = 23.95109, LON = 89.39582;
+
+        let deviceChart, browserChart, sourceChart, tzChart, hourlyChart;
 
         function getBrowser(ua) {
             if (!ua) return 'Unknown';
@@ -115,6 +252,22 @@
             if (ua.includes('Firefox')) return 'Firefox';
             if (ua.includes('Safari')) return 'Safari';
             return 'Unknown';
+        }
+
+        function getSource(refUrl) {
+            if (!refUrl || refUrl === 'Direct') return 'সরাসরি (Direct)';
+            const u = refUrl.toLowerCase();
+            if (u.includes('facebook') || u.includes('fb.') || u.includes('messenger')) return 'Facebook / Messenger';
+            if (u.includes('google')) return 'Google';
+            if (u.includes('youtube')) return 'YouTube';
+            try {
+                return new URL(refUrl).hostname;
+            } catch { return 'অন্যান্য'; }
+        }
+
+        function isBangladesh(tz) {
+            if (!tz) return false;
+            return tz === 'Asia/Dhaka' || tz === 'Asia/Calcutta' || tz === 'Asia/Kolkata';
         }
 
         function timeAgo(ts) {
@@ -131,7 +284,181 @@
             return new Date(ts).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
         }
 
-        // রিয়েল-টাইম লিসেনার
+        // ===== BROADCAST =====
+        window.publishBroadcast = async () => {
+            const message = document.getElementById('bcMessage').value.trim();
+            const type = document.getElementById('bcType').value;
+            const active = document.getElementById('bcActive').checked;
+
+            if (!message) {
+                alert('অনুগ্রহ করে নোটিশের লেখা লিখুন!');
+                return;
+            }
+
+            try {
+                await set(broadcastRef, {
+                    message,
+                    type,
+                    active,
+                    updatedAt: Date.now()
+                });
+                document.getElementById('bcStatus').textContent = `✅ সর্বশেষ আপডেট: ${new Date().toLocaleTimeString('bn-BD')} (${active ? 'চালু' : 'বন্ধ'})`;
+            } catch (e) {
+                alert('ব্রডকাস্ট পাঠাতে সমস্যা: ' + e.message);
+            }
+        };
+
+        window.clearBroadcast = async () => {
+            if (!confirm('মেইন সাইট থেকে নোটিশ ব্যানার বন্ধ করবেন?')) return;
+            try {
+                await set(broadcastRef, {
+                    message: '',
+                    type: 'info',
+                    active: false,
+                    updatedAt: Date.now()
+                });
+                document.getElementById('bcMessage').value = '';
+                document.getElementById('bcActive').checked = false;
+                document.getElementById('bcStatus').textContent = '🛑 ব্যানার বন্ধ করা হয়েছে';
+            } catch (e) {
+                alert('সমস্যা: ' + e.message);
+            }
+        };
+
+        onValue(broadcastRef, (snap) => {
+            const b = snap.val();
+            if (!b) {
+                document.getElementById('bcStatus').textContent = 'বর্তমান অবস্থা: কোনো ব্রডকাস্ট নেই';
+                return;
+            }
+            document.getElementById('bcMessage').value = b.message || '';
+            document.getElementById('bcType').value = b.type || 'info';
+            document.getElementById('bcActive').checked = !!b.active;
+            document.getElementById('bcStatus').textContent = `বর্তমান অবস্থা: ${b.active ? '🟢 চালু' : '🔴 বন্ধ'} • শেষ আপডেট: ${formatTime(b.updatedAt)}`;
+        });
+
+        // ===== API MONITOR =====
+        window.checkApiStatus = async () => {
+            const statusEl = document.getElementById('apiWeatherStatus');
+            const latencyEl = document.getElementById('apiLatency');
+            const tempEl = document.getElementById('apiTemp');
+            const lastEl = document.getElementById('apiLastCheck');
+
+            statusEl.innerHTML = '<span class="api-dot"></span> চেক হচ্ছে...';
+            statusEl.className = 'api-status';
+
+            const t0 = performance.now();
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m&timezone=Asia/Dhaka`;
+                const res = await fetch(url, { cache: 'no-store' });
+                const ms = Math.round(performance.now() - t0);
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+
+                statusEl.innerHTML = '<span class="api-dot"></span> অনলাইন (OK)';
+                statusEl.className = 'api-status ok';
+                latencyEl.textContent = `${ms} ms`;
+                tempEl.textContent = `${Math.round(data.current.temperature_2m)}°C`;
+            } catch (err) {
+                const ms = Math.round(performance.now() - t0);
+                statusEl.innerHTML = '<span class="api-dot"></span> অফলাইন / এরর';
+                statusEl.className = 'api-status fail';
+                latencyEl.textContent = `${ms} ms`;
+                tempEl.textContent = '--';
+            }
+            lastEl.textContent = new Date().toLocaleTimeString('bn-BD');
+        };
+
+        // ===== CHARTS INIT =====
+        function initCharts() {
+            const commonOpts = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                }
+            };
+
+            deviceChart = new Chart(document.getElementById('deviceChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['মোবাইল', 'ডেস্কটপ'],
+                    datasets: [{ data: [0, 0], backgroundColor: ['#a78bfa', '#38bdf8'], borderWidth: 1 }]
+                },
+                options: commonOpts
+            });
+
+            browserChart = new Chart(document.getElementById('browserChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Chrome', 'Edge', 'Firefox', 'Safari', 'অন্যান্য'],
+                    datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#64748b'] }]
+                },
+                options: commonOpts
+            });
+
+            sourceChart = new Chart(document.getElementById('sourceChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['সরাসরি', 'Facebook', 'Google', 'অন্যান্য'],
+                    datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#38bdf8', '#6366f1', '#f59e0b', '#94a3b8'] }]
+                },
+                options: commonOpts
+            });
+
+            tzChart = new Chart(document.getElementById('tzChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['বাংলাদেশ (Asia/Dhaka)', 'বিদেশ / অন্যান্য'],
+                    datasets: [{ data: [0, 0], backgroundColor: ['#10b981', '#f97316'] }]
+                },
+                options: commonOpts
+            });
+
+            hourlyChart = new Chart(document.getElementById('hourlyChart'), {
+                type: 'bar',
+                data: {
+                    labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'পেজভিউ',
+                        data: Array(24).fill(0),
+                        backgroundColor: '#38bdf8',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: '#33415555' } },
+                        x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ===== REALTIME METRICS =====
+        onValue(metricsRef, (snap) => {
+            const m = snap.val() || {};
+            const totalViews = m.totalViews || 0;
+            document.getElementById('totalViews').textContent = totalViews;
+
+            const hourlyArr = Array(24).fill(0);
+            if (m.hourly) {
+                Object.entries(m.hourly).forEach(([h, count]) => {
+                    const idx = parseInt(h, 10);
+                    if (!isNaN(idx) && idx >= 0 && idx < 24) hourlyArr[idx] = count;
+                });
+            }
+            if (hourlyChart) {
+                hourlyChart.data.datasets[0].data = hourlyArr;
+                hourlyChart.update();
+            }
+        });
+
+        // ===== REALTIME VISITORS & CHARTS =====
         onValue(visitorsRef, (snapshot) => {
             const data = snapshot.val() || {};
             const now = Date.now();
@@ -142,34 +469,73 @@
                 isActive: (now - (v.lastSeen || 0)) < ACTIVE_TIMEOUT
             }));
 
-            document.getElementById('activeCount').textContent = visitors.filter(v => v.isActive).length;
-            document.getElementById('totalCount').textContent = visitors.length;
-            document.getElementById('todayCount').textContent = visitors.filter(v => (v.firstVisit || 0) >= todayStart).length;
-            document.getElementById('mobileCount').textContent = visitors.filter(v => v.device === 'Mobile').length;
+            const activeCount = visitors.filter(v => v.isActive).length;
+            const uniqueCount = visitors.length;
+            const todayCount = visitors.filter(v => (v.firstVisit || 0) >= todayStart).length;
+            const mobileCount = visitors.filter(v => v.device === 'Mobile').length;
+
+            document.getElementById('activeCount').textContent = activeCount;
+            document.getElementById('uniqueCount').textContent = uniqueCount;
+            document.getElementById('todayCount').textContent = todayCount;
+            document.getElementById('mobileCount').textContent = mobileCount;
+
+            let mobile = 0, desktop = 0;
+            let browsers = { Chrome: 0, Edge: 0, Firefox: 0, Safari: 0, 'অন্যান্য': 0 };
+            let sources = { 'সরাসরি': 0, Facebook: 0, Google: 0, 'অন্যান্য': 0 };
+            let bd = 0, foreign = 0;
+
+            visitors.forEach(v => {
+                if (v.device === 'Mobile') mobile++; else desktop++;
+
+                const br = getBrowser(v.userAgent);
+                if (browsers[br] !== undefined) browsers[br]++; else browsers['অন্যান্য']++;
+
+                const src = getSource(v.referrer);
+                if (src === 'সরাসরি (Direct)') sources['সরাসরি']++;
+                else if (src.includes('Facebook')) sources['Facebook']++;
+                else if (src.includes('Google')) sources['Google']++;
+                else sources['অন্যান্য']++;
+
+                if (isBangladesh(v.timezone)) bd++; else foreign++;
+            });
+
+            if (deviceChart) { deviceChart.data.datasets[0].data = [mobile, desktop]; deviceChart.update(); }
+            if (browserChart) { browserChart.data.datasets[0].data = [browsers.Chrome, browsers.Edge, browsers.Firefox, browsers.Safari, browsers['অন্যান্য']]; browserChart.update(); }
+            if (sourceChart) { sourceChart.data.datasets[0].data = [sources['সরাসরি'], sources.Facebook, sources.Google, sources['অন্যান্য']]; sourceChart.update(); }
+            if (tzChart) { tzChart.data.datasets[0].data = [bd, foreign]; tzChart.update(); }
 
             const sorted = visitors.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0)).slice(0, 50);
             const tbody = document.getElementById('visitorTable');
 
             if (sorted.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">এখনো কোনো ভিজিটর নেই</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;">এখনো কোনো ভিজিটর নেই</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = sorted.map(v => `
+            tbody.innerHTML = sorted.map(v => {
+                const bdFlag = isBangladesh(v.timezone);
+                return `
                 <tr>
                     <td><span class="badge ${v.isActive ? 'online' : 'offline'}">${v.isActive ? '● অনলাইন' : '○ অফলাইন'}</span></td>
                     <td>${v.device === 'Mobile' ? '📱 মোবাইল' : '💻 ডেস্কটপ'}</td>
                     <td>${getBrowser(v.userAgent)}</td>
+                    <td><span class="badge ${bdFlag ? 'bd' : 'foreign'}">${bdFlag ? '🇧🇩 ' : '🌍 '}${v.timezone || '--'}</span></td>
                     <td>${v.screen || '--'}</td>
                     <td>${v.language || '--'}</td>
-                    <td>${v.referrer === 'Direct' ? 'সরাসরি' : '🔗 ' + (v.referrer || '').substring(0, 30)}</td>
+                    <td>${getSource(v.referrer)}</td>
+                    <td>${v.visitCount || 1} বার</td>
                     <td>${formatTime(v.firstVisit)}</td>
                     <td>${timeAgo(v.lastSeen)}</td>
                 </tr>
-            `).join('');
+                `;
+            }).join('');
 
             document.getElementById('lastUpdate').textContent = formatTime(Date.now());
         });
+
+        initCharts();
+        checkApiStatus();
+        setInterval(checkApiStatus, 60000);
     </script>
 </body>
 </html>
